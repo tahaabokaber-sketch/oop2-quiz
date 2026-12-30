@@ -310,7 +310,7 @@ html[dir="ltr"] .switch input:checked + .switch-ui::after{transform:translateX(1
   transition:stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1);
 }
 .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.ring-center strong{font-family:var(--font-en);font-size:30px;font-weight:800;line-height:1}
+.ring-center strong{font-family:var(--font-en);font-size:30px;font-weight:800;line-height:1;direction:ltr;unicode-bidi:isolate}
 .ring-center small{font-family:var(--font-en);font-size:12px;color:var(--muted);direction:ltr}
 .result-copy{flex:1;min-width:250px}
 .result-copy h1{font-size:clamp(22px,4vw,30px);font-weight:800}
@@ -318,7 +318,7 @@ html[dir="ltr"] .switch input:checked + .switch-ui::after{transform:translateX(1
 .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
 @media (max-width:480px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;box-shadow:var(--shadow)}
-.stat b{display:block;font-family:var(--font-en);font-size:19px;line-height:1.3}
+.stat b{display:block;font-family:var(--font-en);font-size:19px;line-height:1.3;direction:ltr;unicode-bidi:isolate}
 .stat span{font-size:11.5px;color:var(--muted)}
 .stat.ok b{color:var(--ok)} .stat.bad b{color:var(--bad)} .stat.skip b{color:var(--warn)}
 .result-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -326,7 +326,7 @@ html[dir="ltr"] .switch input:checked + .switch-ui::after{transform:translateX(1
 .breakdown{display:flex;flex-direction:column;gap:10px}
 .bd-row{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
 .bd-row .bd-name{font-size:13px;color:var(--ink-2)}
-.bd-row .bd-score{font-family:var(--font-en);font-size:12.5px;color:var(--muted)}
+.bd-row .bd-score{font-family:var(--font-en);font-size:12.5px;color:var(--muted);direction:ltr;unicode-bidi:isolate}
 .bd-bar{grid-column:1/-1;height:7px;border-radius:999px;background:var(--line);overflow:hidden;position:relative}
 .bd-bar span{position:absolute;inset-block:0;inset-inline-start:0;width:0;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--brand-2));transition:width .9s cubic-bezier(.22,1,.36,1)}
 
@@ -484,6 +484,20 @@ html[data-palette="ember"][data-theme="dark"]{
 .rev-item:nth-child(3){animation-delay:.06s}
 .rev-item:nth-child(4){animation-delay:.09s}
 
+/* bidi safety */
+bdi{unicode-bidi:isolate}
+.explain-row p,.rev-explain p,.card-why,.card-key{unicode-bidi:plaintext}
+.feedback{direction:rtl}
+
+@media (max-width:520px){
+  #screen-quiz{padding-bottom:96px}
+  .q-card{margin-bottom:8px}
+}
+
+.feedback{flex-wrap:wrap}
+.fb-label{font-weight:700}
+.fb-answer{display:block;width:100%;direction:ltr;text-align:left;font-family:var(--font-en);font-size:13px;font-weight:600;margin-top:4px;line-height:1.5}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%234f46e5'/%3E%3Ctext x='50' y='68' font-size='52' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EO%3C/text%3E%3C/svg%3E" />
 </head>
@@ -559,12 +573,12 @@ html[data-palette="ember"][data-theme="dark"]{
 
         <h2 class="card-title mt">إعدادات</h2>
         <label class="switch">
-          <input type="checkbox" id="shuffleQ" />
+          <input type="checkbox" id="shuffleQ" checked />
           <span class="switch-ui" aria-hidden="true"></span>
           <span class="switch-label">خلط ترتيب الأسئلة</span>
         </label>
         <label class="switch">
-          <input type="checkbox" id="shuffleO" />
+          <input type="checkbox" id="shuffleO" checked />
           <span class="switch-ui" aria-hidden="true"></span>
           <span class="switch-label">خلط ترتيب الاختيارات</span>
         </label>
@@ -1823,94 +1837,94 @@ window.QUESTIONS = [
 
 </script>
 <script>
-/* شرح ومفاتيح تذكّر لكل سؤال — مكتوبة بالعربي ومبنية على حقائق C# / .NET */
+/* شرح ومفاتيح تذكّر — الجزء الأول (1–40) — عربية فصحى مبسطة */
 window.EXPLANATIONS = {
-1: { why: 'لغة C# ظهرت سنة 2002 مع Visual Studio .NET كأول لغة صمّمتها مايكروسوفت من الأساس لمنصة .NET. Java وPython وSQL Server أقدم أو ليست لغة .NET.', key: 'C# = ابنة .NET من أول يوم (2002).' },
-2: { why: 'معمارية .NET Framework بتتكوّن من جزئين: CLR (بيئة التشغيل) وClass Library (مكتبة الأصناف الجاهزة). Visual Studio أداة تطوير، مش جزء من المعمارية.', key: 'NET = CLR + Class Library. الأدوات مش مكوّن.' },
-3: { why: 'الـ CLR هو اللي بيستقبل الـ IL وينفّذه، وبيشيل الذاكرة غير المستخدمة بالـ Garbage Collection. الـ Compiler بيترجم بس، ومش بينفّذ.', key: 'CLR = ينفّذ الـ IL ويشيل الزبالة.' },
-4: { why: 'نافذة Properties هي المخصّصة لتعديل خصائص الكنترول وقت التصميم (Name, Text, BackColor). الـ Toolbox بيضيف كنترولات، والـ Solution Explorer بيدير الملفات.', key: 'خصائص الكنترول = Properties Window.' },
-5: { why: 'الـ Toolbox هو صندوق الأدوات اللي فيه Button وLabel وTextBox لسحبها على الفورم. Properties بتعدّل خصائصها بعد ما تتحط.', key: 'تضيف كنترول؟ Toolbox. تعدّل خصائصه؟ Properties.' },
-6: { why: 'كل Form في Windows Forms بتورث من System.Windows.Forms.Form، واللي هي نفسها بتورث من Control ثم Object.', key: 'الفورم = Form، ودي الأصل لكل الشاشات.' },
-7: { why: 'صيغة String Interpolation في C# 6 بتبدأ بعلامة $ قبل النص، والمتغير بيتحط بين { } بدون علامة +.', key: '$ قبل النص + {المتغير} = Interpolation.' },
-8: { why: 'المقارنة بين قيمتين في شرط if بتستخدم ==. العلامة = إسناد (تعيين قيمة) مش مقارنة.', key: 'مقارنة = ==، تعيين = =.' },
-9: { why: 'لو ضغطت دبل كليك على زرار اسمه btnClick في المصمّم، Visual Studio بتولّد هاندلر باسم btnClick_Click وتربطه بحدث Click.', key: 'اسم الزرار + _ + اسم الحدث = btnClick_Click.' },
-10: { why: 'MessageBox.Show() بتفتح رسالة منبثقة (Modal) بتوقف التعامل مع الفورم لحد ما المستخدم يقفلها. Console.WriteLine بتكتب في الكونسول مش في الويندوز.', key: 'رسالة للمستخدم في WinForms = MessageBox.Show().' },
-11: { why: 'خاصية Text في الـ TextBox بترجّع النص اللي المستخدم كتبه. Name اسم الكنترول في الكود، وReadOnly وMaxLength إعدادات مش محتوى.', key: 'اللي المستخدم كتبه = Text.' },
-12: { why: 'خاصية PasswordChar بتحدد الرمز اللي بيظهر مكان الحروف (زي *). Multiline بتسمح بأكتر من سطر، ومش بتخفي حاجة.', key: 'تخفي الحروف = PasswordChar.' },
-13: { why: 'الـ TextBox بيرجّع نص (string)، فلازم تحويل لرقم بـ Convert.ToInt32. إسناد نص لمتغير int من غير تحويل مش بيترجم أصلاً.', key: 'من TextBox لرقم: Convert.ToInt32(txt.Text).' },
-14: { why: 'Convert.ToDouble بتحوّل نص عشري زي "3.14" إلى double. Convert.ToInt32 بترمي FormatException مع الكسور، وbool.Parse وDateTime.Parse ليهُم أنواع تانية.', key: 'نص فيه كسر عشري؟ ToDouble.' },
-15: { why: 'int.Parse(null) بترمي ArgumentNullException، لكن Convert.ToInt32(null) بترجّع 0 لأنها بتعتبر الـ null كأنه لا شيء.', key: 'Parse(null) يرمي، Convert(null) يرجّع 0.' },
-16: { why: 'ToString() موجودة في كل الأنواع لأنها متعرّفة في System.Object اللي كل الأنواع بتورث منه.', key: 'كل حاجة في C# عندها ToString().' },
-17: { why: 'خاصية Value في DateTimePicker بترجّع التاريخ المختار كقيمة DateTime. Text بترجّع النص المعروض، وChecked بتقول إن القيمة متحدّدة.', key: 'تاريخ مختار = .Value (مش Text).' },
-18: { why: 'طرح DateTime من DateTime بيرجّع TimeSpan (مدة زمنية)، لأن الناتج فرق وقت مش تاريخ.', key: 'تاريخ − تاريخ = مدة (TimeSpan).' },
-19: { why: 'NumericUpDown.Value نوعها decimal، لأنها بتتعامل مع أرقام عشرية بدقة من غير أخطاء تقريب الفاصلة العائمة.', key: 'NumericUpDown = decimal.' },
-20: { why: 'لو النص مش رقم أصلاً زي "abc" بترمي FormatException. OverflowException بتحصل لو الرقم أكبر من مدى int، وNullReferenceException للـ null.', key: 'نص مش رقم = FormatException.' },
-21: { why: 'هيدر حلقة for فيه تلات أجزاء: التهيئة (init)، الشرط (condition)، والتحديث (update) — بالترتيب ده.', key: 'for = ابدأ؛ استمر لو الشرط؛ حدّث.' },
-22: { why: 'foreach بيمشي على العناصر واحد واحد من غير ما تحتاج عدّاد أو index، وبيقرأ كل عنصر بالترتيب.', key: 'foreach = من غير عدّاد.' },
-23: { why: 'break بتخرج من الحلقة بالكامل، وcontinue بتتخطى الدورة الحالية وتكمّل اللي بعدها.', key: 'break يخرج، continue يتخطى.' },
-24: { why: 'الـ RadioButton بتسمح باختيار واحد بس من مجموعة متعارضة (لازم يكونوا في نفس الحاوية زي GroupBox). CheckBox بتسمح بأكتر من اختيار.', key: 'واحد بس = RadioButton.' },
-25: { why: 'خاصية Checked (bool) بتقول إذا كان العنصر متحدد ولا لأ، سواء RadioButton أو CheckBox.', key: 'متحدد؟ Checked = true.' },
-26: { why: 'الـ CheckBox مستقل بذاته، فتقدر تعلّم أكتر من واحد في نفس الوقت، عكس الـ RadioButton.', key: 'اختيارات متعددة = CheckBox.' },
-27: { why: 'لما ThreeState = true، الـ CheckBox بتاخد تلات حالات: متحدد، غير متحدد، وIndeterminate (حالة وسط).', key: 'تلات حالات = ThreeState.' },
-28: { why: 'GroupBox بتظهر بعنوان (Text) فوق الإطار، ومش بتدعم AutoScroll. الـ Panel هي اللي بتدعم AutoScroll.', key: 'عنوان ظاهر = GroupBox.' },
-29: { why: 'الـ Panel مالهاش عنوان ظاهر، وبتدعم AutoScroll = true فبتعمل سكرول لو المحتوى أكبر منها.', key: 'سكرول من غير عنوان = Panel.' },
-30: { why: 'لو عطّلت الـ GroupBox (Enabled = false)، كل الكنترولات اللي جواها بتتعطّل معاها، ومش بتتحذف.', key: 'عطّل الحاوية = عطّل اللي جواها.' },
-31: { why: 'الـ ComboBox بتعرض قائمة منسدلة في سطر واحد لاختيار عنصر واحد. الـ ListBox بتعرض كذا عنصر في نفس الوقت.', key: 'قائمة منسدلة = ComboBox.' },
-32: { why: 'DropDownStyle = DropDownList بيخلي المستخدم يختار من القائمة بس ومش يقدر يكتب نص من عنده.', key: 'منع الكتابة = DropDownList.' },
-33: { why: 'لما مفيش عنصر متحدد، SelectedIndex بيكون -1 (مش 0 ولا null). الكود لازم يتأكد من القيمة دي قبل الاستخدام.', key: 'مفيش اختيار = -1.' },
-34: { why: 'الـ ListBox بتعرض عناصر كتير في قائمة رأسية، وبتدعم اختيار أكتر من عنصر حسب SelectionMode.', key: 'قائمة رأسية متعددة = ListBox.' },
-35: { why: 'SelectionMode.MultiExtended بتسمح باختيار متعدد باستخدام Shift للنطاق أو Ctrl للعناصر المتفرقة.', key: 'Shift/Ctrl = MultiExtended.' },
-36: { why: 'Items.Add() بتضيف عنصر جديد للقائمة وقت التشغيل. Clear بتمسح الكل، وCount عدد العناصر.', key: 'إضافة = Items.Add().' },
-37: { why: 'Remove(item) بتحذف بالقيمة نفسها، وRemoveAt(index) بتحذف بالموقع/الترتيب.', key: 'بالقيمة Remove، بالترتيب RemoveAt.' },
-38: { why: 'Items.Clear() بتمسح كل عناصر القائمة مرة واحدة. Count مجرد خاصية للعدد.', key: 'مسح الكل = Clear().' },
-39: { why: 'List<T> موجودة في System.Collections.Generic، وبتحتاج using ليها في أول الملف.', key: 'List<string> = System.Collections.Generic.' },
-40: { why: 'لما SelectedIndex = -1 مفيش عنصر متحدد، فـ SelectedItem بيكون null، ونداء ToString() على null بيرمي NullReferenceException.', key: 'SelectedItem فاضي = NullReferenceException.' }
+1: { why: 'لغة C# أطلقتها مايكروسوفت سنة 2002 مع Visual Studio .NET، وهي أول لغة صُممت خصيصًا لمنصة .NET. أما Java وPython فسبقتها، وSQL Server قاعدة بيانات وليست لغة برمجة.', key: 'C# وُلدت مع .NET سنة 2002.' },
+2: { why: 'معمارية .NET Framework تتكوّن من جزأين: CLR وهي بيئة التشغيل، وClass Library وهي مكتبة الأصناف الجاهزة. أما Visual Studio فهي أداة تطوير وليست جزءًا من المعمارية.', key: 'المعمارية = CLR + Class Library.' },
+3: { why: 'الـ CLR هو المسؤول عن تنفيذ الكود الوسيط IL وإدارة الذاكرة والتخلّص من الكائنات غير المستخدمة عبر Garbage Collection. أما المترجم فيحوّل الكود فقط ولا ينفّذه.', key: 'CLR ينفّذ الـ IL ويحرّر الذاكرة.' },
+4: { why: 'نافذة Properties مخصّصة لتعديل خصائص الكنترول وقت التصميم مثل الاسم والنص ولون الخلفية. أما Toolbox فتضيف الكنترولات، وSolution Explorer تدير ملفات المشروع.', key: 'تعديل الخصائص من Properties Window.' },
+5: { why: 'صندوق الأدوات Toolbox يحتوي على الكنترولات الجاهزة مثل Button وLabel وTextBox لسحبها إلى الفورم، ثم تُعدَّل خصائصها من نافذة Properties.', key: 'إضافة كنترول من Toolbox.' },
+6: { why: 'كل نافذة في Windows Forms ترث من الصنف System.Windows.Forms.Form، وهو نفسه يرث من Control ثم من Object.', key: 'كل فورم أصلها Form.' },
+7: { why: 'صيغة تداخل النصوص في C# 6 تبدأ بعلامة $ قبل النص، ويوضع اسم المتغير بين قوسين معقوفين، فتصبح $"Hello {name}".', key: 'علامة $ ثم {المتغير}.' },
+8: { why: 'المقارنة بين قيمتين داخل شرط if تتم بعلامة ==، أما العلامة = فهي للإسناد أي تعيين قيمة وليست للمقارنة.', key: 'المقارنة == والإسناد =.' },
+9: { why: 'عند النقر المزدوج على زر باسم btnClick في المصمّم يولّد Visual Studio معالج حدث باسم btnClick_Click ويربطه بحدث النقر.', key: 'اسم الزر ثم _ ثم اسم الحدث.' },
+10: { why: 'الدالة MessageBox.Show تعرض رسالة منبثقة توقف التعامل مع النافذة حتى يغلقها المستخدم، وهي الطريقة المعتادة لإظهار رسالة في Windows Forms. أما Console.WriteLine فتكتب في وحدة التحكم فقط.', key: 'رسالة للمستخدم من MessageBox.Show.' },
+11: { why: 'الخاصية Text في مربع النص ترجع ما كتبه المستخدم. أما Name فهو اسم الكنترول في الكود، وReadOnly وMaxLength إعدادات لا تُرجع المحتوى.', key: 'نص المستخدم في الخاصية Text.' },
+12: { why: 'الخاصية PasswordChar تحدّد الرمز الذي يظهر بدل الحروف مثل النجمة، فتخفي ما يكتبه المستخدم. أما Multiline فتسمح بعدة أسطر ولا تخفي شيئًا.', key: 'إخفاء الحروف عبر PasswordChar.' },
+13: { why: 'الخاصية Text ترجع نصًا لا رقمًا، لذلك يجب التحويل باستخدام Convert.ToInt32 قبل تخزينه في متغير من نوع int.', key: 'من مربع النص إلى int عبر Convert.ToInt32.' },
+14: { why: 'الدالة Convert.ToDouble تحوّل نصًا يحتوي كسرًا عشريًا مثل "3.14" إلى النوع double. أما Convert.ToInt32 فترمي استثناءً مع الكسور، وbool.Parse وDateTime.Parse لأنواع أخرى.', key: 'النص العشري إلى double.' },
+15: { why: 'الدالة int.Parse ترمي استثناء ArgumentNullException إذا مرّرت لها null، بينما Convert.ToInt32 تعيد صفرًا في الحالة نفسها.', key: 'Parse يرمي وConvert يعيد صفرًا.' },
+16: { why: 'الدالة ToString متاحة في كل الأنواع لأنها معرّفة في الصنف System.Object الذي ترث منه كل الأصناف في C#.', key: 'كل الأنواع ترث ToString من Object.' },
+17: { why: 'الخاصية Value في أداة DateTimePicker ترجع التاريخ المختار كقيمة من نوع DateTime. أما Text فترجع النص المعروض، وChecked تخبر إن كانت القيمة محدّدة.', key: 'التاريخ المختار من Value.' },
+18: { why: 'طرح قيمة DateTime من أخرى يعطي فارقًا زمنيًا من نوع TimeSpan، لأن الناتج مدة وليس تاريخًا.', key: 'تاريخ ناقص تاريخ يساوي TimeSpan.' },
+19: { why: 'الخاصية Value في أداة NumericUpDown من النوع decimal، لأنها تتعامل مع الأعداد العشرية بدقة مناسبة دون أخطاء تقريب الفاصلة العائمة.', key: 'NumericUpDown تعيد decimal.' },
+20: { why: 'إذا كان النص غير رقمي مثل "abc" فإن Convert.ToInt32 ترمي استثناء FormatException. أما OverflowException فتحدث عند تجاوز مدى النوع، وNullReferenceException عند التعامل مع null.', key: 'نص غير رقمي يعطي FormatException.' },
+21: { why: 'رأس حلقة for يتكوّن من ثلاثة أجزاء بالترتيب: التهيئة ثم الشرط ثم التحديث، وهي التي تحدّد بداية الحلقة واستمرارها وتقدّمها.', key: 'تهيئة ثم شرط ثم تحديث.' },
+22: { why: 'حلقة foreach تمر على عناصر المجموعة عنصرًا عنصرًا بالترتيب دون الحاجة إلى عدّاد أو فهرس يدوي.', key: 'foreach بلا عدّاد.' },
+23: { why: 'الأمر break ينهي الحلقة بالكامل ويخرج منها، أما continue فيتخطى الدورة الحالية وينتقل إلى الدورة التالية.', key: 'break يخرج وcontinue يتخطى.' },
+24: { why: 'أداة RadioButton تسمح باختيار واحد فقط من مجموعة متعارضة، بشرط أن تكون داخل الحاوية نفسها مثل GroupBox. أما CheckBox فتسمح بأكثر من اختيار.', key: 'اختيار واحد فقط من RadioButton.' },
+25: { why: 'الخاصية Checked من النوع bool وتخبر إن كان العنصر محددًا أم لا، سواء كان RadioButton أو CheckBox.', key: 'التحديد يعرف من Checked.' },
+26: { why: 'أداة CheckBox مستقلة عن غيرها، لذلك يمكن تحديد أكثر من خيار في الوقت نفسه، بخلاف RadioButton التي تسمح بواحد فقط.', key: 'اختيارات متعددة من CheckBox.' },
+27: { why: 'عند ضبط الخاصية ThreeState على true تأخذ أداة CheckBox ثلاث حالات: محدّد، وغير محدّد، وحالة ثالثة غير محدّدة تمامًا تسمى Indeterminate.', key: 'ثلاث حالات عبر ThreeState.' },
+28: { why: 'أداة GroupBox تظهر بعنوان ظاهر أعلى الإطار من خلال الخاصية Text، ولا تدعم التمرير التلقائي AutoScroll.', key: 'عنوان ظاهر يعني GroupBox.' },
+29: { why: 'أداة Panel لا تعرض عنوانًا ظاهرًا، وتدعم الخاصية AutoScroll التي تضيف شريط تمرير عند زيادة المحتوى.', key: 'تمرير بلا عنوان يعني Panel.' },
+30: { why: 'عند ضبط الخاصية Enabled على false لأداة GroupBox تتعطّل كل الكنترولات داخلها، ولا تُحذف ولا تختفي.', key: 'تعطيل الحاوية يعطّل محتواها.' },
+31: { why: 'أداة ComboBox تعرض قائمة منسدلة في سطر واحد لاختيار عنصر واحد، بينما تعرض ListBox عدة عناصر في وقت واحد.', key: 'قائمة منسدلة من ComboBox.' },
+32: { why: 'ضبط الخاصية DropDownStyle على القيمة DropDownList يمنع المستخدم من كتابة نص من عنده ويجعله يختار من القائمة فقط.', key: 'منع الكتابة عبر DropDownList.' },
+33: { why: 'عندما لا يكون هناك عنصر محدد فإن قيمة SelectedIndex تساوي -1، وليس صفرًا ولا null، ويجب التحقق منها قبل استخدام العنصر المحدد.', key: 'لا اختيار يعني -1.' },
+34: { why: 'أداة ListBox تعرض عدة عناصر في قائمة رأسية، وتدعم اختيار أكثر من عنصر بحسب قيمة الخاصية SelectionMode.', key: 'قائمة رأسية متعددة من ListBox.' },
+35: { why: 'القيمة SelectionMode.MultiExtended تسمح باختيار عدة عناصر باستخدام Shift لتحديد نطاق متصل أو Ctrl لتحديد عناصر متفرقة.', key: 'Shift وCtrl تعني MultiExtended.' },
+36: { why: 'الدالة Items.Add تضيف عنصرًا جديدًا إلى القائمة وقت التشغيل. أما Clear فتحذف كل العناصر، وCount تعيد عددها.', key: 'الإضافة عبر Items.Add.' },
+37: { why: 'الدالة Remove تحذف عنصرًا بقيمته نفسها، أما RemoveAt فتحذف بحسب موقعه أي رقم الفهرس.', key: 'بالقيمة Remove وبالموقع RemoveAt.' },
+38: { why: 'الدالة Items.Clear تحذف جميع عناصر القائمة مرة واحدة. أما Count فهي خاصية تعيد عدد العناصر ولا تحذف شيئًا.', key: 'حذف الكل عبر Clear.' },
+39: { why: 'الصنف List<T> موجود في مساحة الأسماء System.Collections.Generic، ولذلك تحتاج إلى سطر using لها في بداية الملف.', key: 'List موجودة في System.Collections.Generic.' },
+40: { why: 'عندما تساوي SelectedIndex القيمة -1 لا يوجد عنصر محدد، فتكون قيمة SelectedItem مساوية لـ null، واستدعاء ToString عليها يرمي استثناء NullReferenceException.', key: 'عنصر محدد فارغ يعني NullReferenceException.' }
 };
 
 </script>
 <script>
-/* شرح ومفاتيح تذكّر — الجزء الثاني (41–80) */
+/* شرح ومفاتيح تذكّر — الجزء الثاني (41–80) — عربية فصحى مبسطة */
 window.EXPLANATIONS_2 = {
-41: { why: 'string.IsNullOrEmpty بترجّع true لو النص null أو نص فاضي "" بس. النص اللي فيه مسافات مش فاضي عندها.', key: 'IsNullOrEmpty = null أو "" بس.' },
-42: { why: 'IsNullOrWhiteSpace أوسع: بترجّع true كمان لو النص كله مسافات أو تبويبات (whitespace) حتى لو مش فاضي.', key: 'مسافات كمان؟ IsNullOrWhiteSpace.' },
-43: { why: 'النصوص في C# غير قابلة للتغيير (immutable)، فـ Trim بترجّع نص جديد بعد القص، ومش بتغيّر الأصل.', key: 'Trim يرجّع نسخة جديدة، الأصل ثابت.' },
-44: { why: 'Length خاصية (Property) بترجّع عدد الحروف، مش دالة، فبتتكتب بدون أقواس: s.Length.', key: 'Length خاصية من غير أقواس.' },
-45: { why: 'Substring(start, length) بتستخرج جزء من النص بداية من start وبعدد حروف length.', key: 'Substring = من فين وكام حرف.' },
-46: { why: 'ErrorProvider بتحط أيقونة خطأ حمرا جنب الكنترول مع Tooltip فيه الرسالة، مش MessageBox.', key: 'أيقونة جنب الكنترول = ErrorProvider.' },
-47: { why: 'لمسح الخطأ بتستخدم SetError(control, "") بنص فاضي، وبكده الأيقونة تختفي.', key: 'امسح الخطأ بنص فاضي: SetError(c, "").' },
-48: { why: 'في MaskedTextBox الرمز 0 معناه رقم إلزامي من 0 لـ9. الرمز 9 رقم اختياري، وL حرف إلزامي.', key: '0 = رقم إلزامي.' },
-49: { why: 'MaskCompleted بترجّع true لما كل الخانات الإلزامية في الـ Mask تكون متملية.', key: 'كل الخانات اتملت = MaskCompleted.' },
-50: { why: 'الـ catch block بيتمشي بالترتيب، فلازم تحط الاستثناءات المحددة الأول وException في الآخر، وإلا الكود اللي بعدها مش هيتنفّذ.', key: 'المحدد الأول، Exception آخر واحد.' },
-51: { why: 'Show() بتفتح الفورم بدون ما تقفل اللي وراها (Modeless)، وShowDialog() بتوقّف التعامل لحد ما تتقفل (Modal).', key: 'Show مرن، ShowDialog بيحجزك.' },
-52: { why: 'Close() بتقفل الفورم وتحرّر موارده (Dispose)، وHide() بتخفيه بس ويفضل موجود في الذاكرة.', key: 'Close بيقفل، Hide بيخفي.' },
-53: { why: 'أوضح طريقة تمرير بيانات وقت الإنشاء هي باراميتر في Constructor الفورم التانية، وبتستقبلها قبل ما تظهر.', key: 'بيانات لفورم جديد = Constructor.' },
-54: { why: 'الـ MenuStrip بتترصّ (Dock) أعلى الفورم افتراضيًا لأنها قائمة رئيسية.', key: 'Menu فوق.' },
-55: { why: 'كتابة شرطة (-) كاسم عنصر في مصمّم MenuStrip بتحوّلها لخط فاصل أفقي.', key: 'شرطة واحدة = فاصل.' },
-56: { why: 'Application.Exit() بتقفل كل الفورمات وتنهي كل الـ message loops وتخرج من التطبيق بشكل نظيف.', key: 'خروج كامل = Application.Exit().' },
-57: { why: 'الـ StatusStrip بتترصّ أسفل الفورم، وبتُستخدم لعرض معلومات حالة زي عدد السجلات أو المستخدم الحالي.', key: 'Status تحت، وبيقول الحالة.' },
-58: { why: 'Spring = true بتخلي العنصر ياخد المساحة الأفقية الفاضية كلها، مفيد لدفع عناصر تانية للناحية التانية.', key: 'Spring = يملأ الفراغ.' },
-59: { why: 'حدث Load بيحصل مرة واحدة قبل ما الفورم تظهر أول مرة، وده المكان المناسب لتهيئة البيانات.', key: 'قبل أول عرض = Load.' },
-60: { why: 'FormClosing بيحصل قبل ما الفورم يتقفل، وبيسمح بإلغاء الإغلاق عن طريق e.Cancel = true. FormClosed بيحصل بعد الإغلاق فمش ممكن يمنعه.', key: 'تمنع الإغلاق؟ FormClosing مش FormClosed.' },
-61: { why: 'DataGridView هي الكنترول المخصص لعرض بيانات جدولية في صفوف وأعمدة.', key: 'جدول بيانات = DataGridView.' },
-62: { why: 'FullRowSelect بتخلي الضغط على أي خلية يحدد الصف كله، وده أوضح للمستخدم.', key: 'تحديد الصف كله = FullRowSelect.' },
-63: { why: 'AllowUserToAddRows = false بتشيل الصف الفاضي اللي تحت آخر سجل واللي بيسمح للمستخدم يضيف صف جديد.', key: 'شيل صف الإضافة الفاضي = AllowUserToAddRows = false.' },
-64: { why: 'Columns.Add("id", "ID") بتضيف عمود جديد بالاسم المفتاحي id والعنوان الظاهر ID.', key: 'عمود جديد = Columns.Add(key, header).' },
-65: { why: 'الترقيم يبدأ من صفر: الصف الأول Rows[0] والعمود التاني Cells[1]، فالمطلوب Rows[0].Cells[1].Value.', key: 'الأول = 0، التاني = 1.' },
-66: { why: 'قيمة الخلية Cell.Value نوعها object، ممكن تكون null، فلازم تتأكد قبل ToString() لتجنب NullReferenceException.', key: 'Value = object، اتأكد من null الأول.' },
-67: { why: 'CurrentRow بترجّع الصف اللي فيه الخلية الحالية، وبترجّع null لو مفيش خلية حالية.', key: 'CurrentRow = الصف الحالي أو null.' },
-68: { why: 'Rows.Clear() بتمسح الصفوف كلها وتسيب الأعمدة، وColumns.Clear() بتمسح الأعمدة كلها وتسيب الصفوف.', key: 'Rows للصفوف، Columns للأعمدة.' },
-69: { why: 'وضع Fill بيوسّع الأعمدة كلها بالتساوي عشان تغطي عرض الجريد بالكامل من غير مساحة فاضية.', key: 'Fill = الأعمدة تملأ العرض.' },
-70: { why: 'الويندوز بيرسم هيدر الجريد بنمط النظام، فلازم EnableHeadersVisualStyles = false عشان ألوان الهيدر المخصّصة تظهر.', key: 'ألوان هيدر مخصّصة؟ اقفل VisualStyles.' },
-71: { why: 'قاعدة البيانات بتخزّن البيانات على القرص، فبتفضل موجودة بعد ما التطبيق يتقفل، عكس متغيرات الذاكرة.', key: 'البيانات تفضل بعد الإغلاق = قاعدة بيانات.' },
-72: { why: 'المفتاح الأساسي (Primary Key) لازم يكون فريد لكل صف ومش مسموح يكون NULL، وبكده يحدد كل سجل بشكل مميز.', key: 'Primary Key = فريد + مش NULL.' },
-73: { why: 'CRUD = Create, Read, Update, Delete، وهي العمليات الأربع الأساسية على أي بيانات.', key: 'CRUD = إنشاء، قراءة، تعديل، حذف.' },
-74: { why: 'النجمة * في SELECT معناها كل الأعمدة، فـ SELECT * FROM Students بترجّع كل الأعمدة لكل الصفوف.', key: '* = كل الأعمدة.' },
-75: { why: 'UPDATE من غير WHERE بيطبّق التعديل على كل صفوف الجدول، وده خطر شائع في الامتحانات والشغل الحقيقي.', key: 'UPDATE بدون WHERE = كل الصفوف.' },
-76: { why: 'DELETE بدون WHERE بيمسح كل الصفوف لكن الجدول نفسه وتصميمه بيفضل موجود. DROP TABLE هو اللي بيمسح الجدول.', key: 'DELETE يمسح الصفوف، DROP يمسح الجدول.' },
-77: { why: 'في LIKE، علامة % بتطابق صفر أو أكتر من حرف، وعلامة _ بتطابق حرف واحد بالظبط.', key: '% كتير، _ واحد.' },
-78: { why: 'ORDER BY من غير ما تحدد الاتجاه بيرتّب تصاعدي (ASC) من الأصغر للأكبر افتراضيًا.', key: 'ORDER BY = تصاعدي افتراضيًا.' },
-79: { why: 'LocalDB نسخة خفيفة من SQL Server بتشتغل مع Visual Studio من غير سيرفر كامل، وملفاتها بامتداد .mdf.', key: 'LocalDB = SQL خفيف + .mdf.' },
-80: { why: 'IDENTITY(1,1) معناها ابدأ من 1 وزوّد 1 مع كل صف جديد، فالـ id بيتولّد تلقائيًا ومش محتاج تدخله.', key: 'IDENTITY(ابدأ، زوّد) = 1,1.' }
+41: { why: 'الدالة string.IsNullOrEmpty تعيد true إذا كان النص مساويًا لـ null أو نصًا فارغًا تمامًا. أما النص الذي يحتوي على مسافات فليس فارغًا عندها.', key: 'IsNullOrEmpty تعني null أو نص فارغ.' },
+42: { why: 'الدالة string.IsNullOrWhiteSpace أوسع من سابقتها، لأنها تعيد true أيضًا إذا كان النص كله مسافات أو أسطرًا جديدة أو علامات تبويب.', key: 'المسافات أيضًا عبر IsNullOrWhiteSpace.' },
+43: { why: 'النصوص في C# غير قابلة للتعديل، لذلك تعيد Trim نصًا جديدًا بعد حذف المسافات من الطرفين، ولا تغيّر النص الأصلي.', key: 'Trim تعيد نسخة جديدة.' },
+44: { why: 'الخاصية Length من نوع خاصية وليست دالة، لذلك تُكتب دون أقواس، وتعيد عدد الحروف في النص.', key: 'Length خاصية بلا أقواس.' },
+45: { why: 'الدالة Substring تستخرج جزءًا من النص بدءًا من موضع البداية وبعدد الحروف المحدّد في المعامل الثاني.', key: 'Substring تحدد البداية والعدد.' },
+46: { why: 'أداة ErrorProvider تعرض أيقونة خطأ حمراء بجانب الكنترول مع رسالة تظهر عند مرور المؤشر، ولا تستخدم صندوق رسالة.', key: 'أيقونة الخطأ من ErrorProvider.' },
+47: { why: 'لمسح علامة الخطأ عن كنترول معيّن تستدعي SetError مع نص فارغ، فتختفي الأيقونة.', key: 'إخفاء الخطأ بنص فارغ في SetError.' },
+48: { why: 'في أداة MaskedTextBox يعني الرمز 0 رقمًا إلزاميًا من صفر إلى تسعة. أما الرمز 9 فيعني رقمًا اختياريًا، والرمز L يعني حرفًا إلزاميًا.', key: 'الرمز 0 رقم إلزامي.' },
+49: { why: 'الخاصية MaskCompleted تعيد true عندما تكون كل الخانات الإلزامية في القناع قد امتلأت.', key: 'اكتمال القناع من MaskCompleted.' },
+50: { why: 'كتل catch تُنفّذ بالترتيب، لذلك يجب وضع الاستثناءات المحدّدة أولًا ثم Exception في النهاية، وإلا لن تصل الشيفرة إلى الكتل التالية.', key: 'المحدّد أولًا وException أخيرًا.' },
+51: { why: 'الدالة Show تفتح النافذة دون إيقاف النافذة التي خلفها أي بشكل غير حاصر، بينما ShowDialog توقف التعامل حتى تُغلق النافذة الجديدة.', key: 'Show مرنة وShowDialog حاصرة.' },
+52: { why: 'الدالة Close تغلق النافذة وتحرّر مواردها، أما Hide فتخفيها فقط وتبقى في الذاكرة.', key: 'Close تغلق وHide تخفي.' },
+53: { why: 'أوضح طريقة لتمرير البيانات عند إنشاء نافذة جديدة هي إضافتها كمعامل في الباني Constructor الخاص بها، فتكون جاهزة قبل ظهورها.', key: 'تمرير البيانات عبر الباني.' },
+54: { why: 'أداة MenuStrip تُثبَّت افتراضيًا في أعلى النافذة لأنها القائمة الرئيسية للتطبيق.', key: 'القائمة في الأعلى.' },
+55: { why: 'كتابة شرطة واحدة كاسم لعنصر داخل مصمّم MenuStrip تحوّلها إلى خط فاصل أفقي بين العناصر.', key: 'الشرطة تصنع فاصلًا.' },
+56: { why: 'الدالة Application.Exit تغلق كل النوافذ وتنهي حلقات الرسائل وتخرج من التطبيق بشكل نظيف.', key: 'الخروج الكامل عبر Application.Exit.' },
+57: { why: 'أداة StatusStrip تُثبَّت في أسفل النافذة، وتُستخدم لعرض معلومات الحالة مثل عدد السجلات أو اسم المستخدم الحالي.', key: 'شريط الحالة أسفل النافذة.' },
+58: { why: 'ضبط الخاصية Spring على true يجعل العنصر يأخذ المساحة الأفقية المتبقية كلها، وهو ما يدفع العناصر الأخرى إلى الطرف الآخر.', key: 'Spring تملأ الفراغ.' },
+59: { why: 'حدث Load يقع مرة واحدة قبل ظهور النافذة لأول مرة، وهو المكان المناسب لتهيئة البيانات.', key: 'قبل الظهور الأول يأتي Load.' },
+60: { why: 'حدث FormClosing يقع قبل إغلاق النافذة ويسمح بإلغاء الإغلاق بضبط e.Cancel على true. أما FormClosed فيقع بعد الإغلاق فلا يمكنه منعه.', key: 'منع الإغلاق من FormClosing.' },
+61: { why: 'أداة DataGridView هي الكنترول المخصص لعرض بيانات جدولية في صفوف وأعمدة.', key: 'البيانات الجدولية في DataGridView.' },
+62: { why: 'القيمة FullRowSelect تجعل النقر على أي خلية يحدّد الصف كاملًا، وهو أوضح للمستخدم.', key: 'تحديد الصف كاملًا عبر FullRowSelect.' },
+63: { why: 'ضبط الخاصية AllowUserToAddRows على false يحذف الصف الفارغ الأخير الذي يتيح للمستخدم إضافة سجل جديد.', key: 'إخفاء صف الإضافة الفارغ.' },
+64: { why: 'الدالة Columns.Add تضيف عمودًا جديدًا، وتأخذ اسمًا مفتاحيًا وعنوانًا ظاهرًا في الرأس.', key: 'عمود جديد عبر Columns.Add.' },
+65: { why: 'الفهرسة تبدأ من صفر، فالصف الأول هو Rows[0] والعمود الثاني هو Cells[1]، ومن ثمّ يكون التعبير الصحيح Rows[0].Cells[1].Value.', key: 'الأول صفر والثاني واحد.' },
+66: { why: 'قيمة الخلية Cell.Value من النوع object، وقد تكون null، لذلك يجب التحقق منها قبل استدعاء ToString لتجنّب استثناء NullReferenceException.', key: 'Value من نوع object فتحقق من null.' },
+67: { why: 'الخاصية CurrentRow تعيد الصف الذي يحتوي الخلية الحالية، وتعيد null إذا لم تكن هناك خلية حالية.', key: 'CurrentRow تعيد الصف أو null.' },
+68: { why: 'الدالة Rows.Clear تحذف الصفوف وتبقي الأعمدة، بينما Columns.Clear تحذف الأعمدة وتبقي الصفوف.', key: 'Rows للصفوف وColumns للأعمدة.' },
+69: { why: 'القيمة Fill في الخاصية AutoSizeColumnsMode توزّع عرض الجدول على الأعمدة فتتوسّع لتملأ المساحة دون فراغ.', key: 'Fill تملأ عرض الجدول.' },
+70: { why: 'نظام التشغيل يرسم رأس الجدول بنمطه الخاص، لذلك يجب ضبط EnableHeadersVisualStyles على false حتى تظهر ألوان الرأس المخصّصة.', key: 'ألوان الرأس تحتاج إيقاف VisualStyles.' },
+71: { why: 'قاعدة البيانات تحفظ البيانات على القرص، فتبقى موجودة بعد إغلاق التطبيق، بخلاف المتغيرات التي تعيش في الذاكرة.', key: 'البيانات تبقى بعد الإغلاق.' },
+72: { why: 'المفتاح الأساسي Primary Key يجب أن يكون فريدًا لكل صف وغير مسموح بأن يكون null، وبذلك يميّز كل سجل تمييزًا كاملًا.', key: 'فريد وغير فارغ.' },
+73: { why: 'الاختصار CRUD يجمع العمليات الأربع الأساسية على البيانات: الإنشاء Create والقراءة Read والتعديل Update والحذف Delete.', key: 'إنشاء وقراءة وتعديل وحذف.' },
+74: { why: 'النجمة في جملة SELECT تعني كل الأعمدة، فالجملة SELECT * FROM Students تعيد كل الأعمدة لكل الصفوف.', key: 'النجمة تعني كل الأعمدة.' },
+75: { why: 'تنفيذ جملة UPDATE دون شرط WHERE يطبّق التعديل على كل صفوف الجدول، وهو خطأ شائع وخطير.', key: 'UPDATE بلا WHERE يعدّل الكل.' },
+76: { why: 'تنفيذ DELETE دون شرط WHERE يحذف كل الصفوف، لكن الجدول نفسه وبنيته يبقيان. أما DROP TABLE فهو الذي يحذف الجدول.', key: 'DELETE يحذف الصفوف وDROP يحذف الجدول.' },
+77: { why: 'في مطابقة النمط LIKE تعني علامة % صفرًا أو أكثر من الحروف، بينما تعني العلامة _ حرفًا واحدًا فقط.', key: '% لعدة حروف و_ لحرف واحد.' },
+78: { why: 'جملة ORDER BY دون تحديد الاتجاه ترتّب تصاعديًا ASC من الأصغر إلى الأكبر بشكل افتراضي.', key: 'الترتيب الافتراضي تصاعدي.' },
+79: { why: 'LocalDB نسخة خفيفة من SQL Server تعمل مع Visual Studio دون خادم كامل، وملفات قواعدها تحمل الامتداد mdf.', key: 'LocalDB خفيفة وملفاتها mdf.' },
+80: { why: 'العبارة IDENTITY(1,1) تعني أن الترقيم يبدأ من واحد ويزيد واحدًا مع كل صف جديد، فيتولّد المعرّف تلقائيًا دون إدخال يدوي.', key: 'IDENTITY تبدأ بواحد وتزيد واحدًا.' }
 };
 
 </script>
@@ -1944,11 +1958,33 @@ window.EXPLANATIONS_2 = {
     for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; }
     return r;
   }
+  function antiShuffle(arr) {
+    var last = readJSON(LAST_Q, []);
+    var lastKey = Array.isArray(last) ? last.join(',') : '';
+    var r = shuffle(arr);
+    for (var i = 0; i < 8 && arr.length > 1 && r.join(',') === lastKey; i++) r = shuffle(arr);
+    writeJSON(LAST_Q, r);
+    return r;
+  }
+  function antiShuffleOpts(id, base) {
+    var store = readJSON(LAST_O, {});
+    var prev = store[id];
+    var r = shuffle(base);
+    var prevKey = Array.isArray(prev) ? prev.join(',') : '';
+    for (var i = 0; i < 8 && r.join(',') === prevKey; i++) r = shuffle(base);
+    store[id] = r;
+    writeJSON(LAST_O, store);
+    return r;
+  }
   function byId(id) { for (var i = 0; i < DATA.length; i++) if (DATA[i].id === id) return DATA[i]; return null; }
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+  function rtlHtml(s) {
+    var t = escapeHtml(s);
+    return t.replace(/([A-Za-z][A-Za-z0-9#+.\/_\-]*(?:\s+[A-Za-z0-9#+.\/_\-]+)*)/g, '<bdi>$1</bdi>');
   }
   function readJSON(key, fallback) {
     try { var v = JSON.parse(localStorage.getItem(key) || 'null'); return v === null ? fallback : v; }
@@ -1965,7 +2001,8 @@ window.EXPLANATIONS_2 = {
   }
 
   /* ---------- settings + persistence ---------- */
-  var settings = { mode: 'practice', shuffleQ: false, shuffleO: false };
+  var settings = { mode: 'practice', shuffleQ: true, shuffleO: true };
+  var LAST_Q = 'oop2-lastorder', LAST_O = 'oop2-lastopts';
   var state = null;
   var tickHandle = null;
   var cardState = { ids: [], idx: 0, flipped: false };
@@ -2087,11 +2124,12 @@ window.EXPLANATIONS_2 = {
 
   /* ---------- run creation ---------- */
   function startRun(ids, mode) {
+    if (settings.shuffleQ) ids = antiShuffle(ids);
     var orders = {};
     ids.forEach(function (id) {
       var q = byId(id);
       var base = q.options.map(function (_, i) { return i; });
-      orders[id] = settings.shuffleO ? shuffle(base) : base;
+      orders[id] = settings.shuffleO ? antiShuffleOpts(id, base) : base;
     });
     state = {
       ids: ids, answers: {}, orders: orders, flagged: [], confirmed: {}, idx: 0,
@@ -2169,13 +2207,14 @@ window.EXPLANATIONS_2 = {
       fb.className = 'feedback ' + (ok ? 'ok' : 'bad');
       $('#feedbackIcon').textContent = ok ? '✓' : '✕';
       var posOfCorrect = order.indexOf(q.answer);
-      $('#feedbackText').textContent = ok ? 'إجابة صحيحة.' :
-        'الإجابة الصحيحة: ' + LETTERS[posOfCorrect] + ' — ' + q.options[q.answer];
+      $('#feedbackText').innerHTML = ok ? 'إجابة صحيحة.' :
+        '<span class="fb-label">الإجابة الصحيحة</span><span class="fb-answer" dir="ltr">' +
+        LETTERS[posOfCorrect] + ' — ' + escapeHtml(q.options[q.answer]) + '</span>';
       var e = EXP[q.id];
       if (e) {
         ex.hidden = false;
-        $('#explainWhy').textContent = e.why;
-        $('#explainKey').textContent = e.key;
+        $('#explainWhy').innerHTML = rtlHtml(e.why);
+        $('#explainKey').innerHTML = rtlHtml(e.key);
       } else { ex.hidden = true; }
     } else {
       fb.hidden = true; ex.hidden = true;
@@ -2377,7 +2416,7 @@ window.EXPLANATIONS_2 = {
     var start = performance.now();
     var from = 0;
     function frame(t) {
-      var k = Math.min(1, (t - start) / ms);
+      var k = Math.max(0, Math.min(1, (t - start) / ms));
       var eased = 1 - Math.pow(1 - k, 3);
       el.textContent = Math.round(from + (target - from) * eased) + (suffix || '');
       if (k < 1) requestAnimationFrame(frame);
@@ -2414,7 +2453,7 @@ window.EXPLANATIONS_2 = {
         return '<div class="' + cls + '"><b>' + LETTERS[i] + ')</b><span>' + escapeHtml(t) + '</span></div>';
       }).join('');
       var e = EXP[q.id];
-      var explain = e ? '<div class="rev-explain"><p><b>ليه صح:</b> ' + escapeHtml(e.why) + '</p><p><b>مفتاح تذكّر:</b> ' + escapeHtml(e.key) + '</p></div>' : '';
+      var explain = e ? '<div class="rev-explain"><p><b>ليه صح:</b> ' + rtlHtml(e.why) + '</p><p><b>مفتاح تذكّر:</b> ' + rtlHtml(e.key) + '</p></div>' : '';
       item.innerHTML = head + '<p class="rev-q">' + escapeHtml(q.q) + '</p><div class="rev-opts">' + opts + '</div>' + explain;
       list.appendChild(item);
     });
@@ -2554,8 +2593,8 @@ window.EXPLANATIONS_2 = {
     $('#cardQ').textContent = 'Q' + q.id + '. ' + q.q;
     $('#cardA').textContent = LETTERS[q.answer] + ') ' + q.options[q.answer];
     var e = EXP[q.id];
-    $('#cardWhy').textContent = e ? e.why : '';
-    $('#cardKey').textContent = e ? 'مفتاح تذكّر: ' + e.key : '';
+    $('#cardWhy').innerHTML = e ? rtlHtml(e.why) : '';
+    $('#cardKey').innerHTML = e ? rtlHtml('مفتاح تذكّر: ' + e.key) : '';
     cardState.flipped = false;
     $('#flipInner').classList.remove('is-flipped');
     $('#cardPrev').disabled = cardState.idx === 0;
@@ -2597,7 +2636,6 @@ window.EXPLANATIONS_2 = {
       var lecs = selectedLectures();
       var ids = DATA.filter(function (q) { return lecs.indexOf(q.lecture) >= 0; }).map(function (q) { return q.id; });
       if (!ids.length) return;
-      if (settings.shuffleQ) ids = shuffle(ids);
       startRun(ids, settings.mode);
     });
     $('#cardsBtn').addEventListener('click', openCards);
@@ -2661,9 +2699,7 @@ window.EXPLANATIONS_2 = {
       if (ids.length) startRun(ids, 'practice');
     });
     $('#retryAll').addEventListener('click', function () {
-      var ids = state.ids.slice();
-      if (settings.shuffleQ) ids = shuffle(ids);
-      startRun(ids, state.mode);
+      startRun(state.ids.slice(), state.mode);
     });
     $('#homeBtn').addEventListener('click', function () { refreshResume(); refreshBest(); refreshHistory(); refreshDrill(); show('screen-start'); });
     $('#shareBtn').addEventListener('click', shareResult);
