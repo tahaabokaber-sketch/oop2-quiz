@@ -398,6 +398,36 @@ html[dir="ltr"] .switch input:checked + .switch-ui::after{transform:translateX(1
 }
 @keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
+/* ===== additions: explanations, history, flashcards, share ===== */
+.alt-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mt-card{margin-top:16px}
+.mini-history{display:flex;flex-direction:column;gap:8px}
+.hist-row{display:flex;align-items:center;gap:10px;font-size:13px;padding:9px 12px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line)}
+.hist-pct{font-family:var(--font-en);font-weight:800;font-size:15px;color:var(--brand);min-width:46px}
+.hist-meta{color:var(--ink-2)}
+.hist-date{margin-inline-start:auto;color:var(--muted);font-size:12px}
+
+.explain{margin-top:12px;border:1px dashed color-mix(in srgb,var(--brand) 35%,var(--line));border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--brand-soft) 55%,transparent);display:flex;flex-direction:column;gap:10px}
+.explain-row{display:flex;gap:10px;align-items:flex-start}
+.explain-tag{flex:none;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--brand);color:#fff;white-space:nowrap}
+.explain-tag.key{background:var(--warn);}
+.explain-row p{font-size:13.5px;color:var(--ink-2);line-height:1.7}
+.rev-explain{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:4px}
+.rev-explain p{font-size:13px;color:var(--ink-2);line-height:1.7}
+.rev-explain b{color:var(--ink)}
+.rev-badge.hard{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+
+.flip{perspective:1400px;margin-top:6px}
+.flip-inner{position:relative;width:100%;min-height:min(62vh,430px);transition:transform .55s cubic-bezier(.22,1,.36,1);transform-style:preserve-3d}
+.flip-inner.is-flipped{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lg);padding:clamp(18px,4vw,32px);display:flex;flex-direction:column;gap:14px;justify-content:center}
+.flip-back{transform:rotateY(180deg);background:linear-gradient(160deg,var(--brand-soft),var(--surface));justify-content:flex-start;overflow:auto}
+.card-q{font-family:var(--font-en);font-size:clamp(17px,3vw,22px);font-weight:600;line-height:1.5;text-align:left;color:var(--ink)}
+.card-a{font-family:var(--font-en);font-size:clamp(16px,2.8vw,20px);font-weight:700;text-align:left;color:var(--ok);background:var(--ok-soft);padding:12px 14px;border-radius:12px}
+.card-why{font-size:14px;line-height:1.8;color:var(--ink-2)}
+.card-key{font-size:13.5px;font-weight:700;color:var(--warn);background:var(--warn-soft);padding:10px 12px;border-radius:11px;line-height:1.7}
+.flip-hint{font-size:12.5px;color:var(--muted);text-align:center}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%234f46e5'/%3E%3Ctext x='50' y='68' font-size='52' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EO%3C/text%3E%3C/svg%3E" />
 </head>
@@ -499,7 +529,19 @@ html[dir="ltr"] .switch input:checked + .switch-ui::after{transform:translateX(1
 
     <div class="start-actions">
       <button class="btn btn-primary btn-lg" id="startBtn" type="button">ابدأ الاختبار</button>
+      <div class="alt-actions">
+        <button class="btn btn-ghost" id="cardsBtn" type="button">بطاقات مذاكرة</button>
+        <button class="btn btn-ghost" id="drillBtn" type="button" hidden>درّب على أخطائي</button>
+      </div>
       <p class="muted small" id="bestScore"></p>
+    </div>
+
+    <div class="card mt-card" id="historyCard" hidden>
+      <div class="review-head">
+        <h2 class="card-title">آخر المحاولات</h2>
+        <button class="link-btn" id="clearHistory" type="button">مسح السجل</button>
+      </div>
+      <div id="historyList" class="mini-history"></div>
     </div>
   </section>
 
@@ -533,6 +575,16 @@ html[dir="ltr"] .switch input:checked + .switch-ui::after{transform:translateX(1
       <div class="feedback" id="feedback" hidden>
         <span class="feedback-icon" id="feedbackIcon" aria-hidden="true"></span>
         <span id="feedbackText"></span>
+      </div>
+      <div class="explain" id="explainBox" hidden>
+        <div class="explain-row">
+          <span class="explain-tag">ليه صح</span>
+          <p id="explainWhy"></p>
+        </div>
+        <div class="explain-row">
+          <span class="explain-tag key">مفتاح تذكّر</span>
+          <p id="explainKey"></p>
+        </div>
       </div>
     </div>
 
@@ -569,6 +621,8 @@ html[dir="ltr"] .switch input:checked + .switch-ui::after{transform:translateX(1
         </div>
         <div class="result-actions">
           <button class="btn btn-primary" id="retryWrong" type="button">إعادة الغلط فقط</button>
+          <button class="btn btn-ghost" id="shareBtn" type="button">مشاركة النتيجة كصورة</button>
+          <button class="btn btn-ghost" id="drillBtn2" type="button">درّب على أخطائي</button>
           <button class="btn btn-ghost" id="retryAll" type="button">اختبار جديد</button>
           <button class="btn btn-ghost" id="homeBtn" type="button">الرئيسية</button>
         </div>
@@ -593,6 +647,40 @@ html[dir="ltr"] .switch input:checked + .switch-ui::after{transform:translateX(1
       <div id="reviewList" class="review-list"></div>
     </div>
   </section>
+  <!-- ============ FLASHCARDS ============ -->
+  <section class="screen" id="screen-cards" aria-labelledby="cardsTitle">
+    <h1 class="sr-only" id="cardsTitle">بطاقات مذاكرة</h1>
+    <div class="quiz-head">
+      <div class="quiz-head-row">
+        <button class="btn btn-ghost btn-sm" id="cardsBack" type="button">خروج</button>
+        <span class="counter" id="cardsCounter">بطاقة 1 / 80</span>
+        <button class="btn btn-ghost btn-sm" id="cardsShuffle" type="button">خلط</button>
+      </div>
+      <div class="progress"><span class="progress-fill" id="cardsProgress"></span></div>
+    </div>
+
+    <div class="flip" id="flipCard" role="button" tabindex="0" aria-label="اقلب البطاقة">
+      <div class="flip-inner" id="flipInner">
+        <div class="flip-face flip-front">
+          <span class="q-lecture" id="cardLecture"></span>
+          <p class="card-q" id="cardQ" dir="ltr"></p>
+          <span class="flip-hint">اضغط لعرض الإجابة</span>
+        </div>
+        <div class="flip-face flip-back">
+          <p class="card-a" id="cardA" dir="ltr"></p>
+          <p class="card-why" id="cardWhy"></p>
+          <p class="card-key" id="cardKey"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="quiz-foot">
+      <button class="btn btn-ghost" id="cardPrev" type="button">السابق</button>
+      <div class="foot-mid"><span class="answered-note">اضغط المسافة للقلب</span></div>
+      <button class="btn btn-primary" id="cardNext" type="button">التالي</button>
+    </div>
+  </section>
+
 </main>
 
 <!-- palette -->
@@ -1675,14 +1763,109 @@ window.QUESTIONS = [
 
 </script>
 <script>
+/* شرح ومفاتيح تذكّر لكل سؤال — مكتوبة بالعربي ومبنية على حقائق C# / .NET */
+window.EXPLANATIONS = {
+1: { why: 'لغة C# ظهرت سنة 2002 مع Visual Studio .NET كأول لغة صمّمتها مايكروسوفت من الأساس لمنصة .NET. Java وPython وSQL Server أقدم أو ليست لغة .NET.', key: 'C# = ابنة .NET من أول يوم (2002).' },
+2: { why: 'معمارية .NET Framework بتتكوّن من جزئين: CLR (بيئة التشغيل) وClass Library (مكتبة الأصناف الجاهزة). Visual Studio أداة تطوير، مش جزء من المعمارية.', key: 'NET = CLR + Class Library. الأدوات مش مكوّن.' },
+3: { why: 'الـ CLR هو اللي بيستقبل الـ IL وينفّذه، وبيشيل الذاكرة غير المستخدمة بالـ Garbage Collection. الـ Compiler بيترجم بس، ومش بينفّذ.', key: 'CLR = ينفّذ الـ IL ويشيل الزبالة.' },
+4: { why: 'نافذة Properties هي المخصّصة لتعديل خصائص الكنترول وقت التصميم (Name, Text, BackColor). الـ Toolbox بيضيف كنترولات، والـ Solution Explorer بيدير الملفات.', key: 'خصائص الكنترول = Properties Window.' },
+5: { why: 'الـ Toolbox هو صندوق الأدوات اللي فيه Button وLabel وTextBox لسحبها على الفورم. Properties بتعدّل خصائصها بعد ما تتحط.', key: 'تضيف كنترول؟ Toolbox. تعدّل خصائصه؟ Properties.' },
+6: { why: 'كل Form في Windows Forms بتورث من System.Windows.Forms.Form، واللي هي نفسها بتورث من Control ثم Object.', key: 'الفورم = Form، ودي الأصل لكل الشاشات.' },
+7: { why: 'صيغة String Interpolation في C# 6 بتبدأ بعلامة $ قبل النص، والمتغير بيتحط بين { } بدون علامة +.', key: '$ قبل النص + {المتغير} = Interpolation.' },
+8: { why: 'المقارنة بين قيمتين في شرط if بتستخدم ==. العلامة = إسناد (تعيين قيمة) مش مقارنة.', key: 'مقارنة = ==، تعيين = =.' },
+9: { why: 'لو ضغطت دبل كليك على زرار اسمه btnClick في المصمّم، Visual Studio بتولّد هاندلر باسم btnClick_Click وتربطه بحدث Click.', key: 'اسم الزرار + _ + اسم الحدث = btnClick_Click.' },
+10: { why: 'MessageBox.Show() بتفتح رسالة منبثقة (Modal) بتوقف التعامل مع الفورم لحد ما المستخدم يقفلها. Console.WriteLine بتكتب في الكونسول مش في الويندوز.', key: 'رسالة للمستخدم في WinForms = MessageBox.Show().' },
+11: { why: 'خاصية Text في الـ TextBox بترجّع النص اللي المستخدم كتبه. Name اسم الكنترول في الكود، وReadOnly وMaxLength إعدادات مش محتوى.', key: 'اللي المستخدم كتبه = Text.' },
+12: { why: 'خاصية PasswordChar بتحدد الرمز اللي بيظهر مكان الحروف (زي *). Multiline بتسمح بأكتر من سطر، ومش بتخفي حاجة.', key: 'تخفي الحروف = PasswordChar.' },
+13: { why: 'الـ TextBox بيرجّع نص (string)، فلازم تحويل لرقم بـ Convert.ToInt32. إسناد نص لمتغير int من غير تحويل مش بيترجم أصلاً.', key: 'من TextBox لرقم: Convert.ToInt32(txt.Text).' },
+14: { why: 'Convert.ToDouble بتحوّل نص عشري زي "3.14" إلى double. Convert.ToInt32 بترمي FormatException مع الكسور، وbool.Parse وDateTime.Parse ليهُم أنواع تانية.', key: 'نص فيه كسر عشري؟ ToDouble.' },
+15: { why: 'int.Parse(null) بترمي ArgumentNullException، لكن Convert.ToInt32(null) بترجّع 0 لأنها بتعتبر الـ null كأنه لا شيء.', key: 'Parse(null) يرمي، Convert(null) يرجّع 0.' },
+16: { why: 'ToString() موجودة في كل الأنواع لأنها متعرّفة في System.Object اللي كل الأنواع بتورث منه.', key: 'كل حاجة في C# عندها ToString().' },
+17: { why: 'خاصية Value في DateTimePicker بترجّع التاريخ المختار كقيمة DateTime. Text بترجّع النص المعروض، وChecked بتقول إن القيمة متحدّدة.', key: 'تاريخ مختار = .Value (مش Text).' },
+18: { why: 'طرح DateTime من DateTime بيرجّع TimeSpan (مدة زمنية)، لأن الناتج فرق وقت مش تاريخ.', key: 'تاريخ − تاريخ = مدة (TimeSpan).' },
+19: { why: 'NumericUpDown.Value نوعها decimal، لأنها بتتعامل مع أرقام عشرية بدقة من غير أخطاء تقريب الفاصلة العائمة.', key: 'NumericUpDown = decimal.' },
+20: { why: 'لو النص مش رقم أصلاً زي "abc" بترمي FormatException. OverflowException بتحصل لو الرقم أكبر من مدى int، وNullReferenceException للـ null.', key: 'نص مش رقم = FormatException.' },
+21: { why: 'هيدر حلقة for فيه تلات أجزاء: التهيئة (init)، الشرط (condition)، والتحديث (update) — بالترتيب ده.', key: 'for = ابدأ؛ استمر لو الشرط؛ حدّث.' },
+22: { why: 'foreach بيمشي على العناصر واحد واحد من غير ما تحتاج عدّاد أو index، وبيقرأ كل عنصر بالترتيب.', key: 'foreach = من غير عدّاد.' },
+23: { why: 'break بتخرج من الحلقة بالكامل، وcontinue بتتخطى الدورة الحالية وتكمّل اللي بعدها.', key: 'break يخرج، continue يتخطى.' },
+24: { why: 'الـ RadioButton بتسمح باختيار واحد بس من مجموعة متعارضة (لازم يكونوا في نفس الحاوية زي GroupBox). CheckBox بتسمح بأكتر من اختيار.', key: 'واحد بس = RadioButton.' },
+25: { why: 'خاصية Checked (bool) بتقول إذا كان العنصر متحدد ولا لأ، سواء RadioButton أو CheckBox.', key: 'متحدد؟ Checked = true.' },
+26: { why: 'الـ CheckBox مستقل بذاته، فتقدر تعلّم أكتر من واحد في نفس الوقت، عكس الـ RadioButton.', key: 'اختيارات متعددة = CheckBox.' },
+27: { why: 'لما ThreeState = true، الـ CheckBox بتاخد تلات حالات: متحدد، غير متحدد، وIndeterminate (حالة وسط).', key: 'تلات حالات = ThreeState.' },
+28: { why: 'GroupBox بتظهر بعنوان (Text) فوق الإطار، ومش بتدعم AutoScroll. الـ Panel هي اللي بتدعم AutoScroll.', key: 'عنوان ظاهر = GroupBox.' },
+29: { why: 'الـ Panel مالهاش عنوان ظاهر، وبتدعم AutoScroll = true فبتعمل سكرول لو المحتوى أكبر منها.', key: 'سكرول من غير عنوان = Panel.' },
+30: { why: 'لو عطّلت الـ GroupBox (Enabled = false)، كل الكنترولات اللي جواها بتتعطّل معاها، ومش بتتحذف.', key: 'عطّل الحاوية = عطّل اللي جواها.' },
+31: { why: 'الـ ComboBox بتعرض قائمة منسدلة في سطر واحد لاختيار عنصر واحد. الـ ListBox بتعرض كذا عنصر في نفس الوقت.', key: 'قائمة منسدلة = ComboBox.' },
+32: { why: 'DropDownStyle = DropDownList بيخلي المستخدم يختار من القائمة بس ومش يقدر يكتب نص من عنده.', key: 'منع الكتابة = DropDownList.' },
+33: { why: 'لما مفيش عنصر متحدد، SelectedIndex بيكون -1 (مش 0 ولا null). الكود لازم يتأكد من القيمة دي قبل الاستخدام.', key: 'مفيش اختيار = -1.' },
+34: { why: 'الـ ListBox بتعرض عناصر كتير في قائمة رأسية، وبتدعم اختيار أكتر من عنصر حسب SelectionMode.', key: 'قائمة رأسية متعددة = ListBox.' },
+35: { why: 'SelectionMode.MultiExtended بتسمح باختيار متعدد باستخدام Shift للنطاق أو Ctrl للعناصر المتفرقة.', key: 'Shift/Ctrl = MultiExtended.' },
+36: { why: 'Items.Add() بتضيف عنصر جديد للقائمة وقت التشغيل. Clear بتمسح الكل، وCount عدد العناصر.', key: 'إضافة = Items.Add().' },
+37: { why: 'Remove(item) بتحذف بالقيمة نفسها، وRemoveAt(index) بتحذف بالموقع/الترتيب.', key: 'بالقيمة Remove، بالترتيب RemoveAt.' },
+38: { why: 'Items.Clear() بتمسح كل عناصر القائمة مرة واحدة. Count مجرد خاصية للعدد.', key: 'مسح الكل = Clear().' },
+39: { why: 'List<T> موجودة في System.Collections.Generic، وبتحتاج using ليها في أول الملف.', key: 'List<string> = System.Collections.Generic.' },
+40: { why: 'لما SelectedIndex = -1 مفيش عنصر متحدد، فـ SelectedItem بيكون null، ونداء ToString() على null بيرمي NullReferenceException.', key: 'SelectedItem فاضي = NullReferenceException.' }
+};
+
+</script>
+<script>
+/* شرح ومفاتيح تذكّر — الجزء الثاني (41–80) */
+window.EXPLANATIONS_2 = {
+41: { why: 'string.IsNullOrEmpty بترجّع true لو النص null أو نص فاضي "" بس. النص اللي فيه مسافات مش فاضي عندها.', key: 'IsNullOrEmpty = null أو "" بس.' },
+42: { why: 'IsNullOrWhiteSpace أوسع: بترجّع true كمان لو النص كله مسافات أو تبويبات (whitespace) حتى لو مش فاضي.', key: 'مسافات كمان؟ IsNullOrWhiteSpace.' },
+43: { why: 'النصوص في C# غير قابلة للتغيير (immutable)، فـ Trim بترجّع نص جديد بعد القص، ومش بتغيّر الأصل.', key: 'Trim يرجّع نسخة جديدة، الأصل ثابت.' },
+44: { why: 'Length خاصية (Property) بترجّع عدد الحروف، مش دالة، فبتتكتب بدون أقواس: s.Length.', key: 'Length خاصية من غير أقواس.' },
+45: { why: 'Substring(start, length) بتستخرج جزء من النص بداية من start وبعدد حروف length.', key: 'Substring = من فين وكام حرف.' },
+46: { why: 'ErrorProvider بتحط أيقونة خطأ حمرا جنب الكنترول مع Tooltip فيه الرسالة، مش MessageBox.', key: 'أيقونة جنب الكنترول = ErrorProvider.' },
+47: { why: 'لمسح الخطأ بتستخدم SetError(control, "") بنص فاضي، وبكده الأيقونة تختفي.', key: 'امسح الخطأ بنص فاضي: SetError(c, "").' },
+48: { why: 'في MaskedTextBox الرمز 0 معناه رقم إلزامي من 0 لـ9. الرمز 9 رقم اختياري، وL حرف إلزامي.', key: '0 = رقم إلزامي.' },
+49: { why: 'MaskCompleted بترجّع true لما كل الخانات الإلزامية في الـ Mask تكون متملية.', key: 'كل الخانات اتملت = MaskCompleted.' },
+50: { why: 'الـ catch block بيتمشي بالترتيب، فلازم تحط الاستثناءات المحددة الأول وException في الآخر، وإلا الكود اللي بعدها مش هيتنفّذ.', key: 'المحدد الأول، Exception آخر واحد.' },
+51: { why: 'Show() بتفتح الفورم بدون ما تقفل اللي وراها (Modeless)، وShowDialog() بتوقّف التعامل لحد ما تتقفل (Modal).', key: 'Show مرن، ShowDialog بيحجزك.' },
+52: { why: 'Close() بتقفل الفورم وتحرّر موارده (Dispose)، وHide() بتخفيه بس ويفضل موجود في الذاكرة.', key: 'Close بيقفل، Hide بيخفي.' },
+53: { why: 'أوضح طريقة تمرير بيانات وقت الإنشاء هي باراميتر في Constructor الفورم التانية، وبتستقبلها قبل ما تظهر.', key: 'بيانات لفورم جديد = Constructor.' },
+54: { why: 'الـ MenuStrip بتترصّ (Dock) أعلى الفورم افتراضيًا لأنها قائمة رئيسية.', key: 'Menu فوق.' },
+55: { why: 'كتابة شرطة (-) كاسم عنصر في مصمّم MenuStrip بتحوّلها لخط فاصل أفقي.', key: 'شرطة واحدة = فاصل.' },
+56: { why: 'Application.Exit() بتقفل كل الفورمات وتنهي كل الـ message loops وتخرج من التطبيق بشكل نظيف.', key: 'خروج كامل = Application.Exit().' },
+57: { why: 'الـ StatusStrip بتترصّ أسفل الفورم، وبتُستخدم لعرض معلومات حالة زي عدد السجلات أو المستخدم الحالي.', key: 'Status تحت، وبيقول الحالة.' },
+58: { why: 'Spring = true بتخلي العنصر ياخد المساحة الأفقية الفاضية كلها، مفيد لدفع عناصر تانية للناحية التانية.', key: 'Spring = يملأ الفراغ.' },
+59: { why: 'حدث Load بيحصل مرة واحدة قبل ما الفورم تظهر أول مرة، وده المكان المناسب لتهيئة البيانات.', key: 'قبل أول عرض = Load.' },
+60: { why: 'FormClosing بيحصل قبل ما الفورم يتقفل، وبيسمح بإلغاء الإغلاق عن طريق e.Cancel = true. FormClosed بيحصل بعد الإغلاق فمش ممكن يمنعه.', key: 'تمنع الإغلاق؟ FormClosing مش FormClosed.' },
+61: { why: 'DataGridView هي الكنترول المخصص لعرض بيانات جدولية في صفوف وأعمدة.', key: 'جدول بيانات = DataGridView.' },
+62: { why: 'FullRowSelect بتخلي الضغط على أي خلية يحدد الصف كله، وده أوضح للمستخدم.', key: 'تحديد الصف كله = FullRowSelect.' },
+63: { why: 'AllowUserToAddRows = false بتشيل الصف الفاضي اللي تحت آخر سجل واللي بيسمح للمستخدم يضيف صف جديد.', key: 'شيل صف الإضافة الفاضي = AllowUserToAddRows = false.' },
+64: { why: 'Columns.Add("id", "ID") بتضيف عمود جديد بالاسم المفتاحي id والعنوان الظاهر ID.', key: 'عمود جديد = Columns.Add(key, header).' },
+65: { why: 'الترقيم يبدأ من صفر: الصف الأول Rows[0] والعمود التاني Cells[1]، فالمطلوب Rows[0].Cells[1].Value.', key: 'الأول = 0، التاني = 1.' },
+66: { why: 'قيمة الخلية Cell.Value نوعها object، ممكن تكون null، فلازم تتأكد قبل ToString() لتجنب NullReferenceException.', key: 'Value = object، اتأكد من null الأول.' },
+67: { why: 'CurrentRow بترجّع الصف اللي فيه الخلية الحالية، وبترجّع null لو مفيش خلية حالية.', key: 'CurrentRow = الصف الحالي أو null.' },
+68: { why: 'Rows.Clear() بتمسح الصفوف كلها وتسيب الأعمدة، وColumns.Clear() بتمسح الأعمدة كلها وتسيب الصفوف.', key: 'Rows للصفوف، Columns للأعمدة.' },
+69: { why: 'وضع Fill بيوسّع الأعمدة كلها بالتساوي عشان تغطي عرض الجريد بالكامل من غير مساحة فاضية.', key: 'Fill = الأعمدة تملأ العرض.' },
+70: { why: 'الويندوز بيرسم هيدر الجريد بنمط النظام، فلازم EnableHeadersVisualStyles = false عشان ألوان الهيدر المخصّصة تظهر.', key: 'ألوان هيدر مخصّصة؟ اقفل VisualStyles.' },
+71: { why: 'قاعدة البيانات بتخزّن البيانات على القرص، فبتفضل موجودة بعد ما التطبيق يتقفل، عكس متغيرات الذاكرة.', key: 'البيانات تفضل بعد الإغلاق = قاعدة بيانات.' },
+72: { why: 'المفتاح الأساسي (Primary Key) لازم يكون فريد لكل صف ومش مسموح يكون NULL، وبكده يحدد كل سجل بشكل مميز.', key: 'Primary Key = فريد + مش NULL.' },
+73: { why: 'CRUD = Create, Read, Update, Delete، وهي العمليات الأربع الأساسية على أي بيانات.', key: 'CRUD = إنشاء، قراءة، تعديل، حذف.' },
+74: { why: 'النجمة * في SELECT معناها كل الأعمدة، فـ SELECT * FROM Students بترجّع كل الأعمدة لكل الصفوف.', key: '* = كل الأعمدة.' },
+75: { why: 'UPDATE من غير WHERE بيطبّق التعديل على كل صفوف الجدول، وده خطر شائع في الامتحانات والشغل الحقيقي.', key: 'UPDATE بدون WHERE = كل الصفوف.' },
+76: { why: 'DELETE بدون WHERE بيمسح كل الصفوف لكن الجدول نفسه وتصميمه بيفضل موجود. DROP TABLE هو اللي بيمسح الجدول.', key: 'DELETE يمسح الصفوف، DROP يمسح الجدول.' },
+77: { why: 'في LIKE، علامة % بتطابق صفر أو أكتر من حرف، وعلامة _ بتطابق حرف واحد بالظبط.', key: '% كتير، _ واحد.' },
+78: { why: 'ORDER BY من غير ما تحدد الاتجاه بيرتّب تصاعدي (ASC) من الأصغر للأكبر افتراضيًا.', key: 'ORDER BY = تصاعدي افتراضيًا.' },
+79: { why: 'LocalDB نسخة خفيفة من SQL Server بتشتغل مع Visual Studio من غير سيرفر كامل، وملفاتها بامتداد .mdf.', key: 'LocalDB = SQL خفيف + .mdf.' },
+80: { why: 'IDENTITY(1,1) معناها ابدأ من 1 وزوّد 1 مع كل صف جديد، فالـ id بيتولّد تلقائيًا ومش محتاج تدخله.', key: 'IDENTITY(ابدأ، زوّد) = 1,1.' }
+};
+
+</script>
+<script>
 /* ===== OOP2 Quiz — app logic ===== */
 (function () {
   'use strict';
 
   var DATA = window.QUESTIONS || [];
+  var EXP = Object.assign({}, window.EXPLANATIONS || {}, window.EXPLANATIONS_2 || {});
   var LETTERS = ['A', 'B', 'C', 'D'];
   var STORE_KEY = 'oop2-quiz-v1';
   var THEME_KEY = 'oop2-theme';
+  var HIST_KEY = 'oop2-history';
+  var WRONG_KEY = 'oop2-wrongs';
   var EXAM_MS = 60 * 60 * 1000;
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1692,53 +1875,63 @@ window.QUESTIONS = [
   function pad(n) { return n < 10 ? '0' + n : String(n); }
   function fmtClock(ms) {
     var s = Math.max(0, Math.round(ms / 1000));
-    var m = Math.floor(s / 60), sec = s % 60;
-    var h = Math.floor(m / 60);
+    var m = Math.floor(s / 60), sec = s % 60, h = Math.floor(m / 60);
     if (h > 0) return h + ':' + pad(m % 60) + ':' + pad(sec);
     return pad(m) + ':' + pad(sec);
   }
   function shuffle(a) {
     var r = a.slice();
-    for (var i = r.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = r[i]; r[i] = r[j]; r[j] = t;
-    }
+    for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; }
     return r;
   }
-  function byId(id) {
-    for (var i = 0; i < DATA.length; i++) if (DATA[i].id === id) return DATA[i];
-    return null;
+  function byId(id) { for (var i = 0; i < DATA.length; i++) if (DATA[i].id === id) return DATA[i]; return null; }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
   }
-  function lectureLabel(q) { return 'محاضرة ' + q.lecture; }
+  function readJSON(key, fallback) {
+    try { var v = JSON.parse(localStorage.getItem(key) || 'null'); return v === null ? fallback : v; }
+    catch (e) { return fallback; }
+  }
+  function writeJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
   function toast(msg) {
     var old = $('.toast'); if (old) old.remove();
     var el = document.createElement('div');
     el.className = 'toast'; el.textContent = msg;
     document.body.appendChild(el);
-    setTimeout(function () { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, 1700);
-    setTimeout(function () { el.remove(); }, 2100);
+    setTimeout(function () { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, 1800);
+    setTimeout(function () { el.remove(); }, 2200);
   }
 
   /* ---------- settings + persistence ---------- */
-  var settings = { mode: 'practice', shuffleQ: false, shuffleO: false, lectures: [] };
-
-  var state = null; // active run
+  var settings = { mode: 'practice', shuffleQ: false, shuffleO: false };
+  var state = null;
   var tickHandle = null;
+  var cardState = { ids: [], idx: 0, flipped: false };
 
   function saveRun() {
     if (!state || state.submitted) { localStorage.removeItem(STORE_KEY); return; }
-    try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({
-        ids: state.ids, answers: state.answers, orders: state.orders,
-        flagged: state.flagged, idx: state.idx, mode: state.mode,
-        startedAt: state.startedAt, elapsed: elapsed(), limitMs: state.limitMs
-      }));
-    } catch (e) { /* storage full or blocked */ }
+    writeJSON(STORE_KEY, {
+      ids: state.ids, answers: state.answers, orders: state.orders, flagged: state.flagged,
+      idx: state.idx, mode: state.mode, startedAt: state.startedAt, elapsed: elapsed(), limitMs: state.limitMs
+    });
   }
-  function loadRun() {
-    try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; }
-  }
+  function loadRun() { return readJSON(STORE_KEY, null); }
   function clearRun() { localStorage.removeItem(STORE_KEY); }
+
+  function wrongCounts() { return readJSON(WRONG_KEY, {}); }
+  function bumpWrongs(ids) {
+    var w = wrongCounts();
+    ids.forEach(function (id) { w[id] = (w[id] || 0) + 1; });
+    writeJSON(WRONG_KEY, w);
+  }
+  function history() { return readJSON(HIST_KEY, []); }
+  function addHistory(entry) {
+    var h = history();
+    h.unshift(entry);
+    writeJSON(HIST_KEY, h.slice(0, 12));
+  }
 
   /* ---------- theme ---------- */
   function applyTheme(t) {
@@ -1748,10 +1941,8 @@ window.QUESTIONS = [
   (function initTheme() {
     var saved = null;
     try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
-    if (!saved) {
-      saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    applyTheme(saved);
+    if (!saved && window.matchMedia) saved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    applyTheme(saved || 'light');
   })();
 
   /* ---------- screens ---------- */
@@ -1761,7 +1952,6 @@ window.QUESTIONS = [
   }
 
   /* ---------- start screen ---------- */
-  var pickerBuilt = false;
   function buildLecturePicker() {
     var box = $('#lecturePicker');
     var lecs = [];
@@ -1770,19 +1960,14 @@ window.QUESTIONS = [
     box.innerHTML = '';
     lecs.forEach(function (l) {
       var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'lec';
-      b.setAttribute('aria-pressed', 'true');
-      b.dataset.lec = l;
-      b.textContent = 'محاضرة ' + l;
+      b.type = 'button'; b.className = 'lec'; b.setAttribute('aria-pressed', 'true');
+      b.dataset.lec = l; b.textContent = 'محاضرة ' + l;
       b.addEventListener('click', function () {
-        var on = b.getAttribute('aria-pressed') === 'true';
-        b.setAttribute('aria-pressed', on ? 'false' : 'true');
+        b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
         refreshSelection();
       });
       box.appendChild(b);
     });
-    pickerBuilt = true;
   }
   function selectedLectures() {
     return $$('#lecturePicker .lec')
@@ -1794,7 +1979,8 @@ window.QUESTIONS = [
     var n = DATA.filter(function (q) { return lecs.indexOf(q.lecture) >= 0; }).length;
     $('#selectionCount').textContent = 'المختار: ' + n + ' سؤال من ' + DATA.length;
     $('#startBtn').disabled = n === 0;
-    $('#startBtn').textContent = n === DATA.length ? 'ابدأ الاختبار (' + n + ' سؤال)' : 'ابدأ الاختبار (' + n + ' سؤال)';
+    $('#startBtn').textContent = 'ابدأ الاختبار (' + n + ' سؤال)';
+    $('#cardsBtn').disabled = n === 0;
   }
   function refreshResume() {
     var saved = loadRun();
@@ -1807,10 +1993,35 @@ window.QUESTIONS = [
   }
   function refreshBest() {
     var best = null;
-    try { best = JSON.parse(localStorage.getItem('oop2-best') || 'null'); } catch (e) {}
-    $('#bestScore').textContent = best
-      ? 'أفضل نتيجة: ' + best.pct + '% (' + best.correct + ' من ' + best.total + ')'
-      : '';
+    var h = history();
+    h.forEach(function (a) { if (!best || a.pct > best.pct) best = a; });
+    $('#bestScore').textContent = best ? 'أفضل نتيجة: ' + best.pct + '% (' + best.correct + ' من ' + best.total + ')' : '';
+    if (best) $('#bestScore').setAttribute('dir', 'rtl');
+  }
+  function refreshHistory() {
+    var h = history();
+    var card = $('#historyCard'), list = $('#historyList');
+    if (!h.length) { card.hidden = true; return; }
+    card.hidden = false;
+    list.innerHTML = '';
+    h.slice(0, 6).forEach(function (a) {
+      var d = new Date(a.ts);
+      var row = document.createElement('div');
+      row.className = 'hist-row';
+      var dstr = d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate());
+      row.innerHTML = '<span class="hist-pct">' + a.pct + '%</span>' +
+        '<span class="hist-meta">' + a.correct + '/' + a.total + ' · ' + (a.mode === 'exam' ? 'امتحان' : 'تدريب') + '</span>' +
+        '<span class="hist-date">' + dstr + ' · ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '</span>';
+      list.appendChild(row);
+    });
+  }
+  function refreshDrill() {
+    var w = wrongCounts();
+    var ids = Object.keys(w).filter(function (k) { return w[k] > 0; });
+    var btn = $('#drillBtn');
+    if (!ids.length) { btn.hidden = true; return; }
+    btn.hidden = false;
+    btn.textContent = 'درّب على أخطائي (' + ids.length + ')';
   }
 
   /* ---------- run creation ---------- */
@@ -1822,25 +2033,16 @@ window.QUESTIONS = [
       orders[id] = settings.shuffleO ? shuffle(base) : base;
     });
     state = {
-      ids: ids, answers: {}, orders: orders, flagged: [],
-      idx: 0, mode: mode || settings.mode, startedAt: Date.now(), paused: 0,
+      ids: ids, answers: {}, orders: orders, flagged: [], idx: 0,
+      mode: mode || settings.mode, startedAt: Date.now(),
       limitMs: (mode || settings.mode) === 'exam' ? EXAM_MS : 0, submitted: false
     };
     ids.forEach(function (id) { state.answers[id] = null; });
-    beginTimer();
-    saveRun();
-    show('screen-quiz');
-    renderQuestion();
+    beginTimer(); saveRun(); show('screen-quiz'); renderQuestion();
   }
 
-  function elapsed() {
-    if (!state) return 0;
-    return Date.now() - state.startedAt;
-  }
-  function remaining() {
-    if (!state || !state.limitMs) return 0;
-    return Math.max(0, state.limitMs - elapsed());
-  }
+  function elapsed() { return state ? Date.now() - state.startedAt : 0; }
+  function remaining() { return state && state.limitMs ? Math.max(0, state.limitMs - elapsed()) : 0; }
   function beginTimer() {
     if (tickHandle) clearInterval(tickHandle);
     var t = $('#timer');
@@ -1852,25 +2054,23 @@ window.QUESTIONS = [
       if (state.limitMs) {
         t.classList.toggle('is-warn', ms <= 10 * 60 * 1000 && ms > 2 * 60 * 1000);
         t.classList.toggle('is-danger', ms <= 2 * 60 * 1000);
-        if (ms <= 0) { submit(true); }
+        if (ms <= 0) submit(true);
       }
     }
     paint();
     tickHandle = setInterval(paint, 1000);
   }
 
-  /* ---------- quiz rendering ---------- */
+  /* ---------- quiz ---------- */
   function currentQ() { return byId(state.ids[state.idx]); }
 
   function renderQuestion() {
     var q = currentQ();
     var card = $('#qCard');
-    card.style.animation = 'none';
-    void card.offsetWidth;
-    card.style.animation = '';
+    card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
 
     $('#qCounter').textContent = 'سؤال ' + (state.idx + 1) + ' / ' + state.ids.length;
-    $('#qLecture').textContent = q.lectureTitle || lectureLabel(q);
+    $('#qLecture').textContent = q.lectureTitle || ('محاضرة ' + q.lecture);
     $('#qText').textContent = 'Q' + q.id + '. ' + q.q;
 
     var answered = state.answers[q.id];
@@ -1881,9 +2081,7 @@ window.QUESTIONS = [
 
     order.forEach(function (origIdx, pos) {
       var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'opt';
-      b.setAttribute('role', 'radio');
+      b.type = 'button'; b.className = 'opt'; b.setAttribute('role', 'radio');
       b.dataset.orig = origIdx;
       b.setAttribute('aria-checked', answered === origIdx ? 'true' : 'false');
       var isCorrect = origIdx === q.answer;
@@ -1891,53 +2089,46 @@ window.QUESTIONS = [
         b.disabled = true;
         if (isCorrect) b.classList.add('is-correct');
         if (answered === origIdx && !isCorrect) b.classList.add('is-wrong');
-      } else if (answered === origIdx) {
-        b.classList.add('is-picked');
-      }
-      b.innerHTML = '<span class="opt-key">' + LETTERS[pos] + '</span>' +
-        '<span class="opt-text"></span>' +
-        '<span class="opt-mark">' + (reveal && isCorrect ? '✓' : (reveal && answered === origIdx ? '✕' : '')) + '</span>';
+      } else if (answered === origIdx) b.classList.add('is-picked');
+      b.innerHTML = '<span class="opt-key">' + LETTERS[pos] + '</span><span class="opt-text"></span><span class="opt-mark">' +
+        (reveal && isCorrect ? '✓' : (reveal && answered === origIdx ? '✕' : '')) + '</span>';
       b.querySelector('.opt-text').textContent = q.options[origIdx];
       b.addEventListener('click', function () { pick(origIdx); });
       box.appendChild(b);
     });
 
-    // feedback
-    var fb = $('#feedback');
+    var fb = $('#feedback'), ex = $('#explainBox');
     if (reveal) {
       var ok = answered === q.answer;
       fb.hidden = false;
       fb.className = 'feedback ' + (ok ? 'ok' : 'bad');
       $('#feedbackIcon').textContent = ok ? '✓' : '✕';
       var posOfCorrect = order.indexOf(q.answer);
-      $('#feedbackText').textContent = ok
-        ? 'إجابة صحيحة.'
-        : 'الإجابة الصحيحة: ' + LETTERS[posOfCorrect] + ' — ' + q.options[q.answer];
+      $('#feedbackText').textContent = ok ? 'إجابة صحيحة.' :
+        'الإجابة الصحيحة: ' + LETTERS[posOfCorrect] + ' — ' + q.options[q.answer];
+      var e = EXP[q.id];
+      if (e) {
+        ex.hidden = false;
+        $('#explainWhy').textContent = e.why;
+        $('#explainKey').textContent = e.key;
+      } else { ex.hidden = true; }
     } else {
-      fb.hidden = true;
+      fb.hidden = true; ex.hidden = true;
     }
 
-    // flag
     var flag = $('#flagBtn');
     var isFlag = state.flagged.indexOf(q.id) >= 0;
     flag.setAttribute('aria-pressed', isFlag ? 'true' : 'false');
     flag.querySelector('span').textContent = isFlag ? 'معلّم' : 'علّم';
 
-    // nav
     $('#prevBtn').disabled = state.idx === 0;
     var last = state.idx === state.ids.length - 1;
     var nextBtn = $('#nextBtn');
     nextBtn.textContent = last ? 'تسليم' : 'التالي';
-    if (state.mode === 'practice') {
-      nextBtn.disabled = answered === null;
-    } else {
-      nextBtn.disabled = false;
-    }
+    nextBtn.disabled = state.mode === 'practice' ? answered === null : false;
 
-    // progress
     var doneCount = state.ids.filter(function (id) { return state.answers[id] !== null; }).length;
-    var pct = Math.round((doneCount / state.ids.length) * 100);
-    $('#progressFill').style.width = pct + '%';
+    $('#progressFill').style.width = Math.round((doneCount / state.ids.length) * 100) + '%';
     $('#progressBar').setAttribute('aria-valuenow', doneCount);
     $('#answeredNote').textContent = 'متجاوب: ' + doneCount + ' من ' + state.ids.length;
     buildPalette();
@@ -1947,24 +2138,18 @@ window.QUESTIONS = [
     var q = currentQ();
     if (state.mode === 'practice' && state.answers[q.id] !== null) return;
     state.answers[q.id] = origIdx;
-    saveRun();
-    renderQuestion();
+    saveRun(); renderQuestion();
   }
-
   function go(delta) {
     var next = state.idx + delta;
     if (next < 0 || next >= state.ids.length) return;
-    state.idx = next;
-    saveRun();
-    renderQuestion();
+    state.idx = next; saveRun(); renderQuestion();
   }
-
   function toggleFlag() {
     var q = currentQ();
     var i = state.flagged.indexOf(q.id);
     if (i >= 0) state.flagged.splice(i, 1); else state.flagged.push(q.id);
-    saveRun();
-    renderQuestion();
+    saveRun(); renderQuestion();
   }
 
   /* ---------- palette ---------- */
@@ -1973,15 +2158,11 @@ window.QUESTIONS = [
     grid.innerHTML = '';
     state.ids.forEach(function (id, i) {
       var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'pal';
-      b.textContent = i + 1;
+      b.type = 'button'; b.className = 'pal'; b.textContent = i + 1;
       if (state.answers[id] !== null) b.classList.add('answered');
       if (state.flagged.indexOf(id) >= 0) b.classList.add('flagged');
       if (i === state.idx) b.classList.add('current');
-      b.addEventListener('click', function () {
-        state.idx = i; saveRun(); closePalette(); renderQuestion();
-      });
+      b.addEventListener('click', function () { state.idx = i; saveRun(); closePalette(); renderQuestion(); });
       grid.appendChild(b);
     });
   }
@@ -2003,7 +2184,7 @@ window.QUESTIONS = [
     if (!state || state.submitted) return;
     var answered = state.ids.filter(function (id) { return state.answers[id] !== null; }).length;
     if (!auto && answered < state.ids.length) {
-      askConfirm('فيه أسئلة لسه', 'جاوبت ' + answered + ' من ' + state.ids.length + '. تسلّم كده؟', function () { finish(); });
+      askConfirm('فيه أسئلة لسه', 'جاوبت ' + answered + ' من ' + state.ids.length + '. تسلّم كده؟', finish);
       return;
     }
     finish();
@@ -2014,6 +2195,10 @@ window.QUESTIONS = [
     if (tickHandle) clearInterval(tickHandle);
     state.submitted = true;
     state.elapsed = elapsed();
+    var s = computeStats(state.ids);
+    var wrongIds = state.ids.filter(function (id) { var q = byId(id), a = state.answers[id]; return a !== null && a !== q.answer; });
+    bumpWrongs(wrongIds);
+    addHistory({ ts: Date.now(), mode: state.mode, correct: s.correct, total: s.total, pct: Math.round((s.correct / s.total) * 100) });
     clearRun();
     renderResult();
     show('screen-result');
@@ -2052,19 +2237,8 @@ window.QUESTIONS = [
     var C = 2 * Math.PI * 52;
     ring.style.strokeDasharray = C;
     ring.style.strokeDashoffset = C;
-    requestAnimationFrame(function () {
-      ring.style.strokeDashoffset = C * (1 - s.correct / s.total);
-    });
+    requestAnimationFrame(function () { ring.style.strokeDashoffset = C * (1 - s.correct / s.total); });
 
-    // best score
-    try {
-      var best = JSON.parse(localStorage.getItem('oop2-best') || 'null');
-      if (!best || pct > best.pct) {
-        localStorage.setItem('oop2-best', JSON.stringify({ pct: pct, correct: s.correct, total: s.total }));
-      }
-    } catch (e) {}
-
-    // per-lecture breakdown
     var groups = {};
     state.ids.forEach(function (id) {
       var q = byId(id);
@@ -2079,8 +2253,7 @@ window.QUESTIONS = [
       var row = document.createElement('div');
       row.className = 'bd-row';
       var p = Math.round((g.correct / g.total) * 100);
-      row.innerHTML = '<span class="bd-name"></span><span class="bd-score">' + g.correct + '/' + g.total + '</span>' +
-        '<span class="bd-bar"><span style="width:0%"></span></span>';
+      row.innerHTML = '<span class="bd-name"></span><span class="bd-score">' + g.correct + '/' + g.total + '</span><span class="bd-bar"><span></span></span>';
       row.querySelector('.bd-name').textContent = g.title;
       bd.appendChild(row);
       (function (bar, width) {
@@ -2089,6 +2262,7 @@ window.QUESTIONS = [
     });
 
     $('#retryWrong').disabled = s.wrong + s.skipped === 0;
+    refreshDrill();
     renderReview();
   }
 
@@ -2096,6 +2270,7 @@ window.QUESTIONS = [
     var list = $('#reviewList');
     list.innerHTML = '';
     var shown = 0;
+    var w = wrongCounts();
     state.ids.forEach(function (id) {
       var q = byId(id), a = state.answers[id];
       var isWrong = a !== null && a !== q.answer;
@@ -2108,37 +2283,182 @@ window.QUESTIONS = [
 
       var item = document.createElement('div');
       item.className = 'rev-item';
-      var badge = isSkip ? '<span class="rev-badge skip">متروك</span>'
-        : (isWrong ? '<span class="rev-badge bad">خطأ</span>' : '<span class="rev-badge ok">صحيح</span>');
-      var head = '<div class="rev-head"><span class="rev-num">Q' + q.id + '</span>' + badge +
-        '<span class="rev-num" style="margin-inline-start:auto">' + q.lectureTitle + '</span></div>';
+      var badge = isSkip ? '<span class="rev-badge skip">متروك</span>' :
+        (isWrong ? '<span class="rev-badge bad">خطأ</span>' : '<span class="rev-badge ok">صحيح</span>');
+      var hard = (w[id] || 0) >= 2 ? '<span class="rev-badge hard">سؤال صعب</span>' : '';
+      var head = '<div class="rev-head"><span class="rev-num">Q' + q.id + '</span>' + badge + hard +
+        '<span class="rev-num" style="margin-inline-start:auto">' + escapeHtml(q.lectureTitle) + '</span></div>';
       var opts = q.options.map(function (t, i) {
         var cls = 'rev-opt';
         if (i === q.answer) cls += ' correct';
         else if (a === i) cls += ' chosen-wrong';
         return '<div class="' + cls + '"><b>' + LETTERS[i] + ')</b><span>' + escapeHtml(t) + '</span></div>';
       }).join('');
-      item.innerHTML = head + '<p class="rev-q">' + escapeHtml(q.q) + '</p><div class="rev-opts">' + opts + '</div>';
+      var e = EXP[q.id];
+      var explain = e ? '<div class="rev-explain"><p><b>ليه صح:</b> ' + escapeHtml(e.why) + '</p><p><b>مفتاح تذكّر:</b> ' + escapeHtml(e.key) + '</p></div>' : '';
+      item.innerHTML = head + '<p class="rev-q">' + escapeHtml(q.q) + '</p><div class="rev-opts">' + opts + '</div>' + explain;
       list.appendChild(item);
     });
-    if (!shown) {
-      list.innerHTML = '<p class="rev-empty">مفيش أسئلة في التصنيف ده.</p>';
-    }
+    if (!shown) list.innerHTML = '<p class="rev-empty">مفيش أسئلة في التصنيف ده.</p>';
   }
 
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  /* ---------- share as image ---------- */
+  function shareResult() {
+    var s = computeStats(state.ids);
+    var pct = Math.round((s.correct / s.total) * 100);
+    var W = 1080, H = 1350;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+    var bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, dark ? '#0b1220' : '#f7f8ff');
+    bg.addColorStop(1, dark ? '#111a2e' : '#eef2ff');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+    // card
+    g.fillStyle = dark ? '#141d33' : '#ffffff';
+    roundRect(g, 60, 60, W - 120, H - 120, 44); g.fill();
+
+    g.textAlign = 'center';
+    g.fillStyle = dark ? '#9fb0cc' : '#64748b';
+    g.font = '600 34px Cairo, system-ui, sans-serif';
+    g.fillText('اختبار OOP2 — بنك أسئلة CS311', W / 2, 160);
+
+    // ring
+    var cx = W / 2, cy = 420, r = 150;
+    g.lineWidth = 34; g.lineCap = 'round';
+    g.strokeStyle = dark ? '#22304d' : '#e2e8f0';
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+    var grad = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    grad.addColorStop(0, '#4f46e5'); grad.addColorStop(1, '#0ea5e9');
+    g.strokeStyle = grad;
+    g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (s.correct / s.total)); g.stroke();
+
+    g.fillStyle = dark ? '#e9eefb' : '#0f172a';
+    g.font = '800 96px Inter, system-ui, sans-serif';
+    g.fillText(pct + '%', cx, cy + 20);
+    g.font = '600 32px Inter, system-ui, sans-serif';
+    g.fillStyle = dark ? '#9fb0cc' : '#64748b';
+    g.fillText(s.correct + ' / ' + s.total, cx, cy + 72);
+
+    // stats row
+    var labels = [['صحيح', s.correct, '#16a34a'], ['خطأ', s.wrong, '#dc2626'], ['متروك', s.skipped, '#d97706'], ['الوقت', fmtClock(state.elapsed || 0), '#4f46e5']];
+    var bw = (W - 240) / 4;
+    labels.forEach(function (it, i) {
+      var x = 120 + bw * i + bw / 2;
+      g.fillStyle = it[2];
+      g.font = '800 52px Inter, system-ui, sans-serif';
+      g.fillText(String(it[1]), x, 730);
+      g.fillStyle = dark ? '#9fb0cc' : '#64748b';
+      g.font = '600 28px Cairo, system-ui, sans-serif';
+      g.fillText(it[0], x, 775);
     });
+
+    // lecture bars
+    var groups = {};
+    state.ids.forEach(function (id) {
+      var q = byId(id);
+      if (!groups[q.lecture]) groups[q.lecture] = { t: 0, c: 0, title: q.lectureTitle };
+      groups[q.lecture].t++;
+      if (state.answers[id] === q.answer) groups[q.lecture].c++;
+    });
+    var keys = Object.keys(groups).sort(function (a, b) { return Number(a) - Number(b); });
+    var y = 860;
+    g.textAlign = 'left';
+    keys.forEach(function (k) {
+      var gg = groups[k];
+      var pr = gg.c / gg.t;
+      g.fillStyle = dark ? '#c7d2e5' : '#334155';
+      g.font = '600 26px Inter, system-ui, sans-serif';
+      g.fillText('Lecture ' + k, 120, y);
+      g.textAlign = 'right';
+      g.fillStyle = dark ? '#9fb0cc' : '#64748b';
+      g.fillText(gg.c + '/' + gg.t, W - 120, y);
+      g.textAlign = 'left';
+      g.fillStyle = dark ? '#22304d' : '#e2e8f0';
+      roundRect(g, 120, y + 16, W - 240, 14, 7); g.fill();
+      g.fillStyle = grad;
+      roundRect(g, 120, y + 16, Math.max(14, (W - 240) * pr), 14, 7); g.fill();
+      y += 62;
+    });
+
+    g.textAlign = 'center';
+    g.fillStyle = dark ? '#7c8cff' : '#4f46e5';
+    g.font = '600 26px Cairo, system-ui, sans-serif';
+    g.fillText('tahaabokaber-sketch.github.io/oop2-quiz', W / 2, H - 90);
+
+    c.toBlob(function (blob) {
+      if (!blob) { toast('مش قادر أعمل الصورة'); return; }
+      var file = null;
+      try { file = new File([blob], 'oop2-result.png', { type: 'image/png' }); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'نتيجة اختبار OOP2' }).catch(function () { downloadBlob(blob); });
+      } else {
+        downloadBlob(blob);
+      }
+    }, 'image/png');
+  }
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+  function downloadBlob(blob) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'oop2-result.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+    toast('الصورة اتحمّلت');
+  }
+
+  /* ---------- flashcards ---------- */
+  function openCards() {
+    var lecs = selectedLectures();
+    var ids = DATA.filter(function (q) { return lecs.indexOf(q.lecture) >= 0; }).map(function (q) { return q.id; });
+    if (!ids.length) return;
+    cardState = { ids: ids, idx: 0, flipped: false };
+    renderCard();
+    show('screen-cards');
+  }
+  function renderCard() {
+    var q = byId(cardState.ids[cardState.idx]);
+    $('#cardsCounter').textContent = 'بطاقة ' + (cardState.idx + 1) + ' / ' + cardState.ids.length;
+    $('#cardsProgress').style.width = Math.round(((cardState.idx + 1) / cardState.ids.length) * 100) + '%';
+    $('#cardLecture').textContent = q.lectureTitle;
+    $('#cardQ').textContent = 'Q' + q.id + '. ' + q.q;
+    $('#cardA').textContent = LETTERS[q.answer] + ') ' + q.options[q.answer];
+    var e = EXP[q.id];
+    $('#cardWhy').textContent = e ? e.why : '';
+    $('#cardKey').textContent = e ? 'مفتاح تذكّر: ' + e.key : '';
+    cardState.flipped = false;
+    $('#flipInner').classList.remove('is-flipped');
+    $('#cardPrev').disabled = cardState.idx === 0;
+    $('#cardNext').textContent = cardState.idx === cardState.ids.length - 1 ? 'خلصت' : 'التالي';
+  }
+  function flipCard() {
+    cardState.flipped = !cardState.flipped;
+    $('#flipInner').classList.toggle('is-flipped', cardState.flipped);
+  }
+  function cardGo(d) {
+    var n = cardState.idx + d;
+    if (n < 0) return;
+    if (n >= cardState.ids.length) { toast('خلصت البطاقات'); show('screen-start'); return; }
+    cardState.idx = n;
+    renderCard();
   }
 
   /* ---------- events ---------- */
   function bind() {
     $('#themeBtn').addEventListener('click', function () {
-      var cur = document.documentElement.getAttribute('data-theme');
-      applyTheme(cur === 'dark' ? 'light' : 'dark');
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     });
-
     $$('.mode').forEach(function (m) {
       m.addEventListener('click', function () {
         $$('.mode').forEach(function (x) { x.classList.remove('is-selected'); x.setAttribute('aria-checked', 'false'); });
@@ -2146,18 +2466,14 @@ window.QUESTIONS = [
         settings.mode = m.dataset.mode;
       });
     });
-
     $('#shuffleQ').addEventListener('change', function (e) { settings.shuffleQ = e.target.checked; });
     $('#shuffleO').addEventListener('change', function (e) { settings.shuffleO = e.target.checked; });
     $('#allLectures').addEventListener('click', function () {
-      $$('#lecturePicker .lec').forEach(function (b) { b.setAttribute('aria-pressed', 'true'); });
-      refreshSelection();
+      $$('#lecturePicker .lec').forEach(function (b) { b.setAttribute('aria-pressed', 'true'); }); refreshSelection();
     });
     $('#noLectures').addEventListener('click', function () {
-      $$('#lecturePicker .lec').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
-      refreshSelection();
+      $$('#lecturePicker .lec').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); }); refreshSelection();
     });
-
     $('#startBtn').addEventListener('click', function () {
       var lecs = selectedLectures();
       var ids = DATA.filter(function (q) { return lecs.indexOf(q.lecture) >= 0; }).map(function (q) { return q.id; });
@@ -2165,23 +2481,21 @@ window.QUESTIONS = [
       if (settings.shuffleQ) ids = shuffle(ids);
       startRun(ids, settings.mode);
     });
+    $('#cardsBtn').addEventListener('click', openCards);
+    $('#drillBtn').addEventListener('click', function () { startDrill(); });
 
     $('#resumeBtn').addEventListener('click', function () {
       var saved = loadRun();
       if (!saved) { refreshResume(); return; }
       state = {
-        ids: saved.ids, answers: saved.answers || {}, orders: saved.orders || {},
-        flagged: saved.flagged || [], idx: saved.idx || 0, mode: saved.mode || 'practice',
+        ids: saved.ids, answers: saved.answers || {}, orders: saved.orders || {}, flagged: saved.flagged || [],
+        idx: saved.idx || 0, mode: saved.mode || 'practice',
         startedAt: Date.now() - (saved.elapsed || 0), limitMs: saved.limitMs || 0, submitted: false
       };
-      beginTimer();
-      show('screen-quiz');
-      renderQuestion();
+      beginTimer(); show('screen-quiz'); renderQuestion();
       toast('كمّلت من سؤال ' + (state.idx + 1));
     });
-    $('#discardBtn').addEventListener('click', function () {
-      clearRun(); refreshResume(); toast('اتمسحت المحاولة السابقة');
-    });
+    $('#discardBtn').addEventListener('click', function () { clearRun(); refreshResume(); toast('اتمسحت المحاولة السابقة'); });
 
     $('#nextBtn').addEventListener('click', function () {
       if (state.idx === state.ids.length - 1) { submit(false); return; }
@@ -2192,38 +2506,41 @@ window.QUESTIONS = [
 
     $('#paletteBtn').addEventListener('click', openPalette);
     $('#closePalette').addEventListener('click', closePalette);
-    $('#paletteDrawer').addEventListener('click', function (e) {
-      if (e.target.id === 'paletteDrawer') closePalette();
-    });
+    $('#paletteDrawer').addEventListener('click', function (e) { if (e.target.id === 'paletteDrawer') closePalette(); });
     $('#finishBtn').addEventListener('click', function () { closePalette(); submit(false); });
-
     $('#exitBtn').addEventListener('click', function () {
       askConfirm('تخرج من الاختبار؟', 'تقدمك محفوظ وتقدر تكمّل بعدين.', function () {
         saveRun(); closeConfirm(); refreshResume(); show('screen-start');
       });
     });
-
     $('#confirmNo').addEventListener('click', closeConfirm);
     $('#confirmYes').addEventListener('click', function () { if (confirmCb) confirmCb(); });
-    $('#confirmBox').addEventListener('click', function (e) {
-      if (e.target.id === 'confirmBox') closeConfirm();
-    });
+    $('#confirmBox').addEventListener('click', function (e) { if (e.target.id === 'confirmBox') closeConfirm(); });
 
     $('#retryWrong').addEventListener('click', function () {
-      var ids = state.ids.filter(function (id) {
-        var q = byId(id), a = state.answers[id];
-        return a === null || a !== q.answer;
-      });
-      if (!ids.length) return;
-      startRun(ids, 'practice');
+      var ids = state.ids.filter(function (id) { var q = byId(id), a = state.answers[id]; return a === null || a !== q.answer; });
+      if (ids.length) startRun(ids, 'practice');
     });
     $('#retryAll').addEventListener('click', function () {
       var ids = state.ids.slice();
       if (settings.shuffleQ) ids = shuffle(ids);
       startRun(ids, state.mode);
     });
-    $('#homeBtn').addEventListener('click', function () {
-      refreshResume(); refreshBest(); show('screen-start');
+    $('#homeBtn').addEventListener('click', function () { refreshResume(); refreshBest(); refreshHistory(); refreshDrill(); show('screen-start'); });
+    $('#shareBtn').addEventListener('click', shareResult);
+    $('#drillBtn2').addEventListener('click', function () { startDrill(); });
+    $('#clearHistory').addEventListener('click', function () {
+      writeJSON(HIST_KEY, []); writeJSON(WRONG_KEY, {});
+      refreshHistory(); refreshBest(); refreshDrill(); toast('اتمسح السجل');
+    });
+
+    $('#cardsBack').addEventListener('click', function () { show('screen-start'); });
+    $('#flipCard').addEventListener('click', flipCard);
+    $('#flipCard').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); } });
+    $('#cardNext').addEventListener('click', function () { cardGo(1); });
+    $('#cardPrev').addEventListener('click', function () { cardGo(-1); });
+    $('#cardsShuffle').addEventListener('click', function () {
+      cardState.ids = shuffle(cardState.ids); cardState.idx = 0; renderCard(); toast('اتخلطت البطاقات');
     });
 
     $$('#reviewFilters .filter').forEach(function (f) {
@@ -2236,6 +2553,13 @@ window.QUESTIONS = [
     });
 
     document.addEventListener('keydown', function (e) {
+      if ($('#screen-cards').classList.contains('is-active')) {
+        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+        else if (e.key === 'ArrowLeft') { cardGo(-1); }
+        else if (e.key === 'ArrowRight') { cardGo(1); }
+        else if (e.key === 'Escape') { show('screen-start'); }
+        return;
+      }
       if (!state || state.submitted || !$('#screen-quiz').classList.contains('is-active')) return;
       if (e.key >= '1' && e.key <= '4') {
         var pos = Number(e.key) - 1;
@@ -2253,11 +2577,22 @@ window.QUESTIONS = [
     window.addEventListener('beforeunload', function () { if (state && !state.submitted) saveRun(); });
   }
 
+  function startDrill() {
+    var w = wrongCounts();
+    var ids = Object.keys(w).filter(function (k) { return w[k] > 0; })
+      .sort(function (a, b) { return w[b] - w[a]; })
+      .map(Number);
+    if (!ids.length) { toast('مفيش أخطاء مسجّلة لسه'); return; }
+    startRun(shuffle(ids).slice(0, Math.min(ids.length, 30)), 'practice');
+  }
+
   /* ---------- init ---------- */
   buildLecturePicker();
   refreshSelection();
   refreshResume();
   refreshBest();
+  refreshHistory();
+  refreshDrill();
   bind();
 })();
 
