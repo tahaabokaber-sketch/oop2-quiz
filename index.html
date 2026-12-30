@@ -2001,6 +2001,7 @@ window.EXPLANATIONS_2 = {
   }
 
   /* ---------- settings + persistence ---------- */
+  var SET_KEY = 'oop2-settings';
   var settings = { mode: 'practice', shuffleQ: true, shuffleO: true };
   var LAST_Q = 'oop2-lastorder', LAST_O = 'oop2-lastopts';
   var state = null;
@@ -2622,10 +2623,11 @@ window.EXPLANATIONS_2 = {
         $$('.mode').forEach(function (x) { x.classList.remove('is-selected'); x.setAttribute('aria-checked', 'false'); });
         m.classList.add('is-selected'); m.setAttribute('aria-checked', 'true');
         settings.mode = m.dataset.mode;
+        saveSettings();
       });
     });
-    $('#shuffleQ').addEventListener('change', function (e) { settings.shuffleQ = e.target.checked; });
-    $('#shuffleO').addEventListener('change', function (e) { settings.shuffleO = e.target.checked; });
+    $('#shuffleQ').addEventListener('change', function (e) { settings.shuffleQ = e.target.checked; saveSettings(); });
+    $('#shuffleO').addEventListener('change', function (e) { settings.shuffleO = e.target.checked; saveSettings(); });
     $('#allLectures').addEventListener('click', function () {
       $$('#lecturePicker .lec').forEach(function (b) { b.setAttribute('aria-pressed', 'true'); }); refreshSelection();
     });
@@ -2758,10 +2760,31 @@ window.EXPLANATIONS_2 = {
       .sort(function (a, b) { return w[b] - w[a]; })
       .map(Number);
     if (!ids.length) { toast('مفيش أخطاء مسجّلة لسه'); return; }
-    startRun(shuffle(ids).slice(0, Math.min(ids.length, 30)), 'practice');
+    var picked = ids.slice(0, Math.min(ids.length, 30));
+    if (settings.shuffleQ) picked = antiShuffle(picked);
+    startRun(picked, 'practice');
   }
 
+  function loadSettings() {
+    var s = readJSON(SET_KEY, null);
+    if (s && typeof s === 'object') {
+      if (s.mode === 'exam' || s.mode === 'practice') settings.mode = s.mode;
+      if (typeof s.shuffleQ === 'boolean') settings.shuffleQ = s.shuffleQ;
+      if (typeof s.shuffleO === 'boolean') settings.shuffleO = s.shuffleO;
+    }
+    var cq = $('#shuffleQ'), co = $('#shuffleO');
+    if (cq) cq.checked = settings.shuffleQ;
+    if (co) co.checked = settings.shuffleO;
+    $$('.mode').forEach(function (m) {
+      var on = m.dataset.mode === settings.mode;
+      m.classList.toggle('is-selected', on);
+      m.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+  function saveSettings() { writeJSON(SET_KEY, settings); }
+
   /* ---------- init ---------- */
+  loadSettings();
   buildLecturePicker();
   refreshSelection();
   refreshResume();
