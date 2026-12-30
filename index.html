@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-palette="wine">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -428,6 +428,62 @@ html[dir="ltr"] .switch input:checked + .switch-ui::after{transform:translateX(1
 .card-key{font-size:13.5px;font-weight:700;color:var(--warn);background:var(--warn-soft);padding:10px 12px;border-radius:11px;line-height:1.7}
 .flip-hint{font-size:12.5px;color:var(--muted);text-align:center}
 
+/* ===== palettes (اختيار المستخدم) ===== */
+html[data-palette="wine"]{
+  --brand:#7a1f3d; --brand-2:#c08a3e; --brand-soft:#fbeef1;
+  --bg:#fbf7f6; --bg-2:#f5e9ea; --ink:#2a1520; --ink-2:#4a2f38; --line:#eadfe0;
+}
+html[data-palette="wine"][data-theme="dark"]{
+  --brand:#e08fa8; --brand-2:#e0b070; --brand-soft:#2c1620;
+  --bg:#120b10; --bg-2:#1a1016; --surface:#1c1218; --surface-2:#170f14; --line:#3a2530; --ink:#f6e9ee; --ink-2:#d9c3cc; --muted:#a98a97;
+}
+html[data-palette="violet"]{
+  --brand:#5b21b6; --brand-2:#f2643c; --brand-soft:#f4ecff;
+  --bg:#faf8ff; --bg-2:#f1ebff; --ink:#1b1230; --ink-2:#3b3358; --line:#e6dffb;
+}
+html[data-palette="violet"][data-theme="dark"]{
+  --brand:#b79cff; --brand-2:#ff8f6b; --brand-soft:#241a3f;
+  --bg:#0c0918; --bg-2:#130f22; --surface:#171128; --surface-2:#120d20; --line:#2e2547; --ink:#efeaff; --ink-2:#c8bfe6; --muted:#9b92bd;
+}
+html[data-palette="ember"]{
+  --brand:#c2410c; --brand-2:#7c2d12; --brand-soft:#fff0e6;
+  --bg:#fdf8f3; --bg-2:#f8ece0; --ink:#2a1a10; --ink-2:#4d3626; --line:#eedfd0;
+}
+html[data-palette="ember"][data-theme="dark"]{
+  --brand:#ff9a5c; --brand-2:#d97706; --brand-soft:#2e1a0e;
+  --bg:#120c07; --bg-2:#1a1109; --surface:#1e140c; --surface-2:#180f08; --line:#3a2818; --ink:#fbf0e6; --ink-2:#dcc7b4; --muted:#ab937f;
+}
+
+/* ===== interaction polish ===== */
+.screen.is-active .card,.screen.is-active .hero>*,.screen.is-active .result-hero>*{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+.screen.is-active .card:nth-of-type(2){animation-delay:.06s}
+.screen.is-active .card:nth-of-type(3){animation-delay:.12s}
+.screen.is-active .hero>*:nth-child(2){animation-delay:.04s}
+.screen.is-active .hero>*:nth-child(3){animation-delay:.08s}
+.screen.is-active .hero>*:nth-child(4){animation-delay:.12s}
+
+.opt:active:not(:disabled){transform:scale(.985)}
+.opt.is-correct{animation:popIn .35s cubic-bezier(.22,1,.36,1)}
+.opt.is-wrong{animation:shake .4s cubic-bezier(.36,.07,.19,.97)}
+@keyframes popIn{0%{transform:scale(.97)}60%{transform:scale(1.012)}100%{transform:scale(1)}}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+
+.feedback{animation:rise .3s both}
+.explain{animation:explainIn .45s cubic-bezier(.22,1,.36,1) both;animation-delay:.12s}
+@keyframes explainIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.q-actions{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.confirm-note{font-size:13px;font-weight:700;color:var(--ok);background:var(--ok-soft);padding:7px 12px;border-radius:999px;animation:rise .3s both}
+#confirmAnswer{animation:rise .25s both}
+
+.pal{transition:background .25s ease,color .25s ease,border-color .25s ease,transform .15s ease}
+.pal:active{transform:scale(.94)}
+.stat b{transition:color .3s}
+.rev-item{animation:rise .4s both}
+.rev-item:nth-child(2){animation-delay:.03s}
+.rev-item:nth-child(3){animation-delay:.06s}
+.rev-item:nth-child(4){animation-delay:.09s}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%234f46e5'/%3E%3Ctext x='50' y='68' font-size='52' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EO%3C/text%3E%3C/svg%3E" />
 </head>
@@ -439,7 +495,7 @@ html[dir="ltr"] .switch input:checked + .switch-ui::after{transform:translateX(1
     <span class="brand-mark">O2</span>
     <span class="brand-text">
       <strong>بنك أسئلة OOP2</strong>
-      <small>CS311 · كلية صناعية الزقازيق</small>
+      <small>CS311 · كلية الحاسبات والذكاء الاصطناعي · جامعة سوهاج</small>
     </span>
   </a>
   <div class="topbar-actions">
@@ -572,6 +628,10 @@ html[dir="ltr"] .switch input:checked + .switch-ui::after{transform:translateX(1
       </div>
       <p class="q-text" id="qText" dir="ltr"></p>
       <div class="options" id="options" role="radiogroup" aria-labelledby="qText"></div>
+      <div class="q-actions">
+        <button class="btn btn-primary" id="confirmAnswer" type="button" hidden>تأكيد الإجابة</button>
+        <span class="confirm-note" id="confirmNote" hidden>تم تأكيد إجابتك ✓</span>
+      </div>
       <div class="feedback" id="feedback" hidden>
         <span class="feedback-icon" id="feedbackIcon" aria-hidden="true"></span>
         <span id="feedbackText"></span>
@@ -1914,7 +1974,8 @@ window.EXPLANATIONS_2 = {
     if (!state || state.submitted) { localStorage.removeItem(STORE_KEY); return; }
     writeJSON(STORE_KEY, {
       ids: state.ids, answers: state.answers, orders: state.orders, flagged: state.flagged,
-      idx: state.idx, mode: state.mode, startedAt: state.startedAt, elapsed: elapsed(), limitMs: state.limitMs
+      confirmed: state.confirmed || {}, idx: state.idx, mode: state.mode,
+      startedAt: state.startedAt, elapsed: elapsed(), limitMs: state.limitMs
     });
   }
   function loadRun() { return readJSON(STORE_KEY, null); }
@@ -2033,7 +2094,7 @@ window.EXPLANATIONS_2 = {
       orders[id] = settings.shuffleO ? shuffle(base) : base;
     });
     state = {
-      ids: ids, answers: {}, orders: orders, flagged: [], idx: 0,
+      ids: ids, answers: {}, orders: orders, flagged: [], confirmed: {}, idx: 0,
       mode: mode || settings.mode, startedAt: Date.now(),
       limitMs: (mode || settings.mode) === 'exam' ? EXAM_MS : 0, submitted: false
     };
@@ -2074,6 +2135,7 @@ window.EXPLANATIONS_2 = {
     $('#qText').textContent = 'Q' + q.id + '. ' + q.q;
 
     var answered = state.answers[q.id];
+    var confirmed = !!(state.confirmed && state.confirmed[q.id]);
     var reveal = state.mode === 'practice' && answered !== null;
     var box = $('#options');
     box.innerHTML = '';
@@ -2089,7 +2151,10 @@ window.EXPLANATIONS_2 = {
         b.disabled = true;
         if (isCorrect) b.classList.add('is-correct');
         if (answered === origIdx && !isCorrect) b.classList.add('is-wrong');
-      } else if (answered === origIdx) b.classList.add('is-picked');
+      } else if (answered === origIdx) {
+        b.classList.add('is-picked');
+        if (state.mode === 'exam' && confirmed) b.disabled = true;
+      }
       b.innerHTML = '<span class="opt-key">' + LETTERS[pos] + '</span><span class="opt-text"></span><span class="opt-mark">' +
         (reveal && isCorrect ? '✓' : (reveal && answered === origIdx ? '✕' : '')) + '</span>';
       b.querySelector('.opt-text').textContent = q.options[origIdx];
@@ -2121,11 +2186,20 @@ window.EXPLANATIONS_2 = {
     flag.setAttribute('aria-pressed', isFlag ? 'true' : 'false');
     flag.querySelector('span').textContent = isFlag ? 'معلّم' : 'علّم';
 
+    var cbtn = $('#confirmAnswer'), cnote = $('#confirmNote');
+    if (state.mode === 'exam' && answered !== null && !confirmed) {
+      cbtn.hidden = false; cnote.hidden = true;
+    } else if (state.mode === 'exam' && confirmed) {
+      cbtn.hidden = true; cnote.hidden = false;
+    } else {
+      cbtn.hidden = true; cnote.hidden = true;
+    }
+
     $('#prevBtn').disabled = state.idx === 0;
     var last = state.idx === state.ids.length - 1;
     var nextBtn = $('#nextBtn');
     nextBtn.textContent = last ? 'تسليم' : 'التالي';
-    nextBtn.disabled = state.mode === 'practice' ? answered === null : false;
+    nextBtn.disabled = state.mode === 'practice' ? answered === null : (answered !== null && !confirmed);
 
     var doneCount = state.ids.filter(function (id) { return state.answers[id] !== null; }).length;
     $('#progressFill').style.width = Math.round((doneCount / state.ids.length) * 100) + '%';
@@ -2137,10 +2211,37 @@ window.EXPLANATIONS_2 = {
   function pick(origIdx) {
     var q = currentQ();
     if (state.mode === 'practice' && state.answers[q.id] !== null) return;
+    if (state.mode === 'exam' && state.confirmed && state.confirmed[q.id]) return;
     state.answers[q.id] = origIdx;
-    saveRun(); renderQuestion();
+    saveRun();
+    renderQuestion();
+    if (state.mode === 'practice') {
+      buzz(state.answers[q.id] === q.answer ? 12 : [18, 40, 18]);
+    } else {
+      buzz(8);
+    }
+  }
+  function buzz(pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+  }
+  function confirmAnswer() {
+    var q = currentQ();
+    if (state.answers[q.id] === null) return;
+    state.confirmed[q.id] = true;
+    buzz(10);
+    saveRun();
+    renderQuestion();
+    toast('تم تأكيد إجابتك');
   }
   function go(delta) {
+    if (delta > 0 && state.mode === 'exam') {
+      var cur = currentQ();
+      var a0 = state.answers[cur.id];
+      if (a0 !== null && !(state.confirmed && state.confirmed[cur.id])) {
+        toast('أكّد إجابتك الأول');
+        return;
+      }
+    }
     var next = state.idx + delta;
     if (next < 0 || next >= state.ids.length) return;
     state.idx = next; saveRun(); renderQuestion();
@@ -2233,6 +2334,11 @@ window.EXPLANATIONS_2 = {
     else if (pct >= 50) verdict = 'مقبول — راجع المحاضرات الضعيفة وأعد المحاولة.';
     $('#verdict').textContent = verdict;
 
+    countUp($('#scorePct'), pct, 900, '%');
+    countUp($('#statCorrect'), s.correct, 700);
+    countUp($('#statWrong'), s.wrong, 700);
+    countUp($('#statSkipped'), s.skipped, 700);
+
     var ring = $('#ringFg');
     var C = 2 * Math.PI * 52;
     ring.style.strokeDasharray = C;
@@ -2264,6 +2370,19 @@ window.EXPLANATIONS_2 = {
     $('#retryWrong').disabled = s.wrong + s.skipped === 0;
     refreshDrill();
     renderReview();
+  }
+
+  function countUp(el, target, ms, suffix) {
+    if (!el) return;
+    var start = performance.now();
+    var from = 0;
+    function frame(t) {
+      var k = Math.min(1, (t - start) / ms);
+      var eased = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (target - from) * eased) + (suffix || '');
+      if (k < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
   }
 
   function renderReview() {
@@ -2489,6 +2608,7 @@ window.EXPLANATIONS_2 = {
       if (!saved) { refreshResume(); return; }
       state = {
         ids: saved.ids, answers: saved.answers || {}, orders: saved.orders || {}, flagged: saved.flagged || [],
+        confirmed: saved.confirmed || {},
         idx: saved.idx || 0, mode: saved.mode || 'practice',
         startedAt: Date.now() - (saved.elapsed || 0), limitMs: saved.limitMs || 0, submitted: false
       };
@@ -2503,6 +2623,25 @@ window.EXPLANATIONS_2 = {
     });
     $('#prevBtn').addEventListener('click', function () { go(-1); });
     $('#flagBtn').addEventListener('click', toggleFlag);
+    $('#confirmAnswer').addEventListener('click', confirmAnswer);
+
+    (function swipe() {
+      var el = $('#qCard'), x0 = null, y0 = null;
+      el.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+      }, { passive: true });
+      el.addEventListener('touchend', function (e) {
+        if (x0 === null) return;
+        var t = (e.changedTouches && e.changedTouches[0]) || null;
+        if (!t) { x0 = null; return; }
+        var dx = t.clientX - x0, dy = t.clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) < 60 || Math.abs(dy) > 60) return;
+        if (dx < 0) { if (!$('#nextBtn').disabled) $('#nextBtn').click(); }
+        else { if (!$('#prevBtn').disabled) $('#prevBtn').click(); }
+      }, { passive: true });
+    })();
 
     $('#paletteBtn').addEventListener('click', openPalette);
     $('#closePalette').addEventListener('click', closePalette);
